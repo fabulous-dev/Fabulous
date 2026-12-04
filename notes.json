@@ -16,6 +16,12 @@
       "state": "deferred",
       "updated_at": "2026-11-12",
       "note": "Findings posted; maintainer asked for no PR/action pending human review. Fix candidate: drain queue at end of Runner.start."
+    },
+    {
+      "number": 1429,
+      "state": "deferred",
+      "updated_at": "2026-12-04",
+      "note": "Findings posted twice; waiting for go-ahead before PR. Fix candidate: type guard in buildGroupItemsNoFooter."
     }
   ],
   "fixes": [
@@ -31,9 +37,9 @@
   "checks": [
     {
       "area": "ci",
-      "checked_at": "2026-11-15",
-      "result": "Labelled #1426 enhancement (maintainer-owned planning proposal, no action). Other issues held/labelled; no repo-assist PRs.",
-      "follow_up": "Fix #1422 only if maintainers ask."
+      "checked_at": "2026-12-04",
+      "result": "Labelled #1429 bug; all other issues labelled/held; no repo-assist PRs.",
+      "follow_up": "Fix #1429 only after maintainer go-ahead."
     }
   ],
   "completed_actions": [],
