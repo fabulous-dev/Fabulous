@@ -37,8 +37,8 @@
   "checks": [
     {
       "area": "ci",
-      "checked_at": "2026-12-04",
-      "result": "Labelled #1429 bug; all other issues labelled/held; no repo-assist PRs.",
+      "checked_at": "2026-12-06",
+      "result": "Labelled #1426 enhancement; #1422/#1429/#1395/#1376 remain held; no repo-assist PRs.",
       "follow_up": "Fix #1429 only after maintainer go-ahead."
     }
   ],
