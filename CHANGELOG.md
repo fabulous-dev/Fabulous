@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+## [10.0.6] - 2026-12-06
+
+### Fixed
+
+- Fix `GroupedListView` crashing with an `InvalidCastException` on Android when MAUI's ListView adapter probes the group header template with a regular item (#1429, #1432)
+
 ## [10.0.5] - 2026-11-22
 
 ### Fixed
