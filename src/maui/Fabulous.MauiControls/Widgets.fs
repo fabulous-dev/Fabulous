@@ -121,10 +121,28 @@ module WidgetHelpers =
         (groupHeaderTemplate: 'groupData -> WidgetBuilder<'msg, 'groupMarker>)
         (itemTemplate: 'itemData -> WidgetBuilder<'msg, 'itemMarker>)
         =
-        let data: GroupedWidgetItems =
+        let dataDiscontinued: GroupedWidgetItems = //GroupedListView crashes
             { OriginalItems = items
               HeaderTemplate = fun d -> groupHeaderTemplate(unbox d).Compile()
               FooterTemplate = None
               ItemTemplate = fun d -> itemTemplate(unbox d).Compile() }
+
+        // MAUI's legacy ListViewAdapter.GetItemViewType can call the group header selector with a regular item
+        // (and the item selector with a group) while measuring/laying out the list.
+        // The selector only needs a widget to pick the cell type, so fall back to the other template
+        // instead of failing the cast. The real data is bound later through BindingContextChanged.
+        let data: GroupedWidgetItems =
+            { OriginalItems = items
+              HeaderTemplate =
+                fun d ->
+                    match d with
+                    | :? 'groupData as g -> groupHeaderTemplate(g).Compile()
+                    | _ -> itemTemplate(unbox d).Compile()
+              FooterTemplate = None
+              ItemTemplate =
+                fun d ->
+                    match d with
+                    | :? 'itemData as i -> itemTemplate(i).Compile()
+                    | _ -> groupHeaderTemplate(unbox d).Compile() }     
 
         WidgetBuilder<'msg, 'marker>(key, attrDef.WithValue(data))
