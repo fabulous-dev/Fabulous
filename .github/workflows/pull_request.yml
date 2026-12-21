@@ -38,6 +38,14 @@ jobs:
             nuget-${{ runner.os }}-
       - name: Validate monorepo migration inventory
         run: python3 eng/monorepo/validate-inventory.py
+      - name: Test changelog version validation
+        run: |
+          python3 eng/monorepo/changelog.py validate-version CHANGELOG.md 10.0.6
+          python3 eng/monorepo/changelog.py validate-version CHANGELOG.md 11.0.0-pre1
+      - name: Test changelog version validation
+        run: |
+          python3 eng/monorepo/changelog.py validate-version CHANGELOG.md 10.0.6
+          python3 eng/monorepo/changelog.py validate-version CHANGELOG.md 11.0.0-pre1    
       - name: Check core code formatting
         run: |
           dotnet tool restore
