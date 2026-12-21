@@ -9,6 +9,9 @@ on:
     paths:
       - 'templates/avalonia/**'
 
+permissions:
+  contents: read
+
 jobs:
   scaffold-and-check:
     # Avalonia's android/ios workloads aren't MAUI-specific, so this doesn't need
