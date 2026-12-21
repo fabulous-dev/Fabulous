@@ -23,7 +23,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Install MAUI workload packs
-        run: dotnet workload install maui-tizen --skip-manifest-update
+       run: dotnet workload install maui-android --skip-manifest-update
 
       - name: Determine current published Fabulous version
         id: fabulous_version
