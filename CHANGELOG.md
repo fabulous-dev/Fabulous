@@ -1,6 +1,9 @@
 ## [Unreleased]
 
-- Fixed iOS simulator CI builds failing due to a .NET 10.0.16 code-signing issue (dotnet/runtime#139072).
+### Fixed
+
+- Fixed GitHub Actions workflow permission declarations to address code scanning alerts (#1436, #1437).
+- Added a temporary workaround for the .NET 10.0.16 iOS simulator code-signing issue that causes CI builds to fail (dotnet/runtime#139072, #1438, #1439).
 
 ## [10.0.6] - 2026-12-06
 
