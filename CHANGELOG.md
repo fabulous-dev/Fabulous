@@ -4,6 +4,8 @@
 
 - Fixed GitHub Actions workflow permission declarations to address code scanning alerts (#1436, #1437).
 - Added a temporary workaround for the .NET 10.0.16 iOS simulator code-signing issue that causes CI builds to fail (dotnet/runtime#139072, #1438, #1439).
+- Removed the unneeded `Microsoft.Maui.Controls.Compatibility` package reference from the MAUI samples, tests, and blank template (#1441).
+- Changed the MAUI workload from Tizen to Android in CI (#1442).
 
 ## [10.0.6] - 2026-12-06
 
