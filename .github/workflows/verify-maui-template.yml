@@ -9,6 +9,9 @@ on:
     paths:
       - 'templates/maui/**'
 
+permissions:
+  contents: read
+
 jobs:
   scaffold-and-check:
     runs-on: windows-latest   # MAUI workloads are easiest on windows-latest runners
