@@ -373,6 +373,30 @@ jobs:
           dotnet new globaljson --sdk-version "$sdk_version" --roll-forward latestPatch --force
       - name: Install Apple workloads
         run: dotnet workload install maui-ios maui-maccatalyst --skip-manifest-update
+      - name: Restore iOS sample
+        run: dotnet restore samples/maui/HelloWorld/HelloWorld.fsproj -p:TargetFramework=net10.0-ios -p:FabulousIosOnly=true -p:RuntimeIdentifier=iossimulator-arm64
+      # Workaround for https://github.com/dotnet/runtime/issues/139072
+      # .NET 10.0.16 ships an iOS simulator ARM64 library with an invalid
+      # code-signing timestamp, causing codesign to fail during the build.
+      - name: Workaround .NET 10.0.16 iOS codesign issue
+        shell: bash
+        run: |
+          SDK_PATH=$(dotnet --list-sdks | awk '/^10\.0\./ { path=$2 } END { gsub(/[\[\]]/, "", path); print path }')
+          DOTNET_PATH=$(dirname "$SDK_PATH")
+
+          RUNTIME_PACKS=(
+            "$DOTNET_PATH/packs/Microsoft.NETCore.App.Runtime.Mono.iossimulator-arm64/10.0.16"
+            "$NUGET_PACKAGES/microsoft.netcore.app.runtime.mono.iossimulator-arm64/10.0.16"
+          )
+
+          for RUNTIME_PACK in "${RUNTIME_PACKS[@]}"; do
+            if [ -d "$RUNTIME_PACK" ]; then
+              while IFS= read -r -d '' LIBRARY; do
+                echo "Removing invalid signature from $LIBRARY"
+                codesign --remove-signature "$LIBRARY"
+              done < <(find "$RUNTIME_PACK" -name "libmono-component-hot_reload.dylib" -type f -print0)
+            fi
+          done
       - name: Build iOS sample
         run: dotnet build samples/maui/HelloWorld/HelloWorld.fsproj -c ${CONFIG} -f net10.0-ios -p:FabulousIosOnly=true -p:RuntimeIdentifier=iossimulator-arm64 -p:ValidateXcodeVersion=false
       - name: Build Mac Catalyst sample
