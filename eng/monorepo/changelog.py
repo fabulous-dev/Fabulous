@@ -5,7 +5,8 @@ import re
 from pathlib import Path
 
 HEADING = re.compile(r"^## \[(?P<version>[^]]+)](?: - (?P<date>\d{4}-\d{2}-\d{2}))?$", re.MULTILINE)
-VERSION = re.compile(r"^10\.0\.\d+(?:-[0-9A-Za-z.-]+)?$")
+#VERSION = re.compile(r"^10\.0\.\d+(?:-[0-9A-Za-z.-]+)?$")
+VERSION = re.compile(r"^(?:10|11)\.0\.\d+(?:-[0-9A-Za-z.-]+)?$")
 
 
 def releases(text: str):
@@ -28,7 +29,7 @@ def current_version(text: str) -> str:
 
 def validate_version(version: str) -> None:
     if not VERSION.fullmatch(version):
-        raise SystemExit(f"Release version must use the 10.0.x line: {version}")
+        raise SystemExit(f"Release version must use the 10.0.x or 11.0.x line: {version}")
 
 
 def release_notes(text: str, version: str) -> str:
