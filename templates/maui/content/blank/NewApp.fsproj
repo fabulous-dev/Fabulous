@@ -109,7 +109,6 @@
     <PackageReference Include="Fabulous.MauiControls" Version="FabulousMauiControlsPkgVersion" />
     <PackageReference Include="FSharp.Core" Version="FSharpCorePkgVersion" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="MicrosoftMauiControlsPkgVersion" />
-    <PackageReference Include="Microsoft.Maui.Controls.Compatibility" Version="MicrosoftMauiControlsPkgVersion" />
   </ItemGroup>
 
 </Project>
