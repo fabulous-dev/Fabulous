@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Fixed iOS simulator CI builds failing due to a .NET 10.0.16 code-signing issue (dotnet/runtime#139072).
+
 ## [10.0.6] - 2026-12-06
 
 ### Fixed
