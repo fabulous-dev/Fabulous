@@ -59,6 +59,6 @@ let reportProgress (dispatch: Dispatch<Msg>) =
     }
 ```
 
-`FlushAsync` immediately forwards pending values and resets the interval. Call it before `Dispose` when completion must preserve the final value. `Dispose` cancels the timer and drops pending values; later calls to `Dispatch` or `FlushAsync` throw `ObjectDisposedException`. Mapping or dispatch exceptions from timer callbacks are sent to the `onError` function by the `With` factories. Immediate leading-edge calls and `FlushAsync` report exceptions to their caller.
+`FlushAsync` immediately forwards pending values and resets the interval. Call it before `Dispose` when completion must preserve the final value. `Dispose` cancels the timer and drops pending values; later calls to `Dispatch` or `FlushAsync` throw `ObjectDisposedException`. Mapping or dispatch exceptions, from both immediate leading-edge calls and timer callbacks, are sent to the `onError` function supplied to the `With` factories; `Dispatch` does not rethrow them. `FlushAsync` is the exception: it returns a faulted task instead.
 
-The default factories use a timer. Tests can use `throttleWith`, `throttleLatestWith`, or `batchThrottledWith` with an `IDispatchThrottleScheduler` implementation to advance callbacks deterministically.
+The default factories use a timer and ignore these exceptions, so use a `With` factory if you need to observe them. Tests can use `throttleWith`, `throttleLatestWith`, or `batchThrottledWith` with an `IDispatchThrottleScheduler` implementation to advance callbacks deterministically.

@@ -8,6 +8,7 @@
 - Changed the MAUI workload from Tizen to Android in CI (#1442).
 
 ### Changed
+- Corrected the `DispatchThrottle` exception-handling documentation.
 - Added tests for the `Cmd` combinators (`map`, `batch`, `ofMsgOption`, `OfFunc`, `OfAsync*` and `OfTask`).
 
 ## [10.0.6] - 2026-12-06
