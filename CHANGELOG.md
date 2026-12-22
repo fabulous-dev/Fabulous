@@ -7,6 +7,9 @@
 - Removed the unneeded `Microsoft.Maui.Controls.Compatibility` package reference from the MAUI samples, tests, and blank template (#1441).
 - Changed the MAUI workload from Tizen to Android in CI (#1442).
 
+### Changed
+- Added tests for the `Cmd` combinators (`map`, `batch`, `ofMsgOption`, `OfFunc`, `OfAsync*` and `OfTask`).
+
 ## [10.0.6] - 2026-12-06
 
 ### Fixed

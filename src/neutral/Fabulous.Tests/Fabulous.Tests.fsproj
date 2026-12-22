@@ -20,6 +20,7 @@
     <Compile Include="ArrayTests.fs" />
     <Compile Include="WidgetDiffTests.fs" />
     <Compile Include="CmdTests.fs" />
+    <Compile Include="CmdCombinatorTests.fs" />
     <Compile Include="WidgetDiffEnvironmentChangesTests.fs" />
     <Compile Include="WidgetDiffWidgetChangesTests.fs" />
     <Compile Include="WidgetDiffWidgetCollectionChangesTests.fs" />
