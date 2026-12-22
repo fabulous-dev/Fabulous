@@ -12,16 +12,16 @@
       "note": "Maintainer: do nothing on #1395 (no PR/issue/comment)."
     },
     {
-      "number": 1422,
-      "state": "deferred",
-      "updated_at": "2026-11-12",
-      "note": "Findings posted; maintainer asked for no PR/action pending human review. Fix candidate: drain queue at end of Runner.start."
+      "number": 1426,
+      "state": "commented",
+      "updated_at": "2026-12-22",
+      "note": "Posted package version findings; do not repeat without new human activity."
     },
     {
-      "number": 1429,
+      "number": 1345,
       "state": "deferred",
-      "updated_at": "2026-12-04",
-      "note": "Findings posted twice; waiting for go-ahead before PR. Fix candidate: type guard in buildGroupItemsNoFooter."
+      "updated_at": "2026-12-22",
+      "note": "Investigation only; no code until maintainer approval."
     }
   ],
   "fixes": [
@@ -36,10 +36,22 @@
   ],
   "checks": [
     {
+      "area": "tests",
+      "checked_at": "2026-12-22",
+      "result": "Opened PR with Cmd combinator tests (104 pass).",
+      "follow_up": "Check PR review."
+    },
+    {
+      "area": "docs",
+      "checked_at": "2026-12-22",
+      "result": "Opened PR fixing DispatchThrottle exception docs. commands.md is marked legacy.",
+      "follow_up": "Leave legacy docs unless asked."
+    },
+    {
       "area": "ci",
-      "checked_at": "2026-12-06",
-      "result": "Labelled #1426 enhancement; #1422/#1429/#1395/#1376 remain held; no repo-assist PRs.",
-      "follow_up": "Fix #1429 only after maintainer go-ahead."
+      "checked_at": "2026-12-22",
+      "result": "Duplicate changelog step in pull_request.yml; noted on #1426.",
+      "follow_up": "Fix if not handled by #1426."
     }
   ],
   "completed_actions": [],
