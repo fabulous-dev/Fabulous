@@ -6,6 +6,11 @@
 - Added a temporary workaround for the .NET 10.0.16 iOS simulator code-signing issue that causes CI builds to fail (dotnet/runtime#139072, #1438, #1439).
 - Removed the unneeded `Microsoft.Maui.Controls.Compatibility` package reference from the MAUI samples, tests, and blank template (#1441).
 - Changed the MAUI workload from Tizen to Android in CI (#1442).
+- Fixed release version validation rejecting 11.0.x versions, and added a CI check covering both release lines (#1447).
+- Added missing test coverage for the `Cmd` combinators (#1448).
+- Corrected the `DispatchThrottle` exception-handling documentation (#1449).
+- Removed a duplicate changelog version validation step from the pull request workflow (#1451).
+- Updated the release workflow to select the .NET SDK by release major version and reject versions that do not match their branch, added a dry-run option, and enabled CI and release triggers for the `net11` branch (#1452).
 
 ### Changed
 - Corrected the `DispatchThrottle` exception-handling documentation.
