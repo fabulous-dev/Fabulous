@@ -22,6 +22,12 @@
       "state": "deferred",
       "updated_at": "2026-12-22",
       "note": "Investigation only; no code until maintainer approval."
+    },
+    {
+      "number": 1455,
+      "state": "commented",
+      "updated_at": "2026-12-23",
+      "note": "Dry run question answered and labelled; wait for human activity."
     }
   ],
   "fixes": [
@@ -36,22 +42,10 @@
   ],
   "checks": [
     {
-      "area": "tests",
-      "checked_at": "2026-12-22",
-      "result": "Opened PR with Cmd combinator tests (104 pass).",
-      "follow_up": "Check PR review."
-    },
-    {
-      "area": "docs",
-      "checked_at": "2026-12-22",
-      "result": "Opened PR fixing DispatchThrottle exception docs. commands.md is marked legacy.",
-      "follow_up": "Leave legacy docs unless asked."
-    },
-    {
       "area": "ci",
-      "checked_at": "2026-12-22",
-      "result": "Duplicate changelog step in pull_request.yml; noted on #1426.",
-      "follow_up": "Fix if not handled by #1426."
+      "checked_at": "2026-12-23",
+      "result": "Opened PRs: package bump (Test SDK 18.13.0, Extensions 10.0.16; Maui not bumped) and NuGet login skip on release dry runs.",
+      "follow_up": "Check PRs; add dry-run PR to Monthly Activity 2026-12."
     }
   ],
   "completed_actions": [],
