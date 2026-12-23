@@ -34,7 +34,7 @@ type private TestDispatchThrottleScheduler() =
 
     interface IDispatchThrottleScheduler with
         member _.Schedule(_, callback) =
-            let scheduled = ScheduledCallback(callback)
+            let scheduled = new ScheduledCallback(callback)
             callbacks.Enqueue(scheduled)
             scheduled
 
