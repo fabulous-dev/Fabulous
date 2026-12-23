@@ -4,11 +4,17 @@ on:
   push:
     branches:
       - main
+      - net11
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run: build and pack only (no tag check, no wait, no NuGet push, no GitHub release)'
+        type: boolean
+        default: false
 
 concurrency:
-  group: release
-  cancel-in-progress: true
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
 
 permissions:
   actions: read
@@ -26,6 +32,7 @@ jobs:
     outputs:
       pending: ${{ steps.release.outputs.pending }}
       version: ${{ steps.release.outputs.version }}
+      dotnet_version: ${{ steps.release.outputs.dotnet_version }}
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
@@ -33,10 +40,20 @@ jobs:
           fetch-depth: 2
       - name: Detect pending release
         id: release
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          BRANCH: ${{ github.ref_name }}
         run: |
           CURRENT_VERSION=$(python3 eng/monorepo/changelog.py current-version CHANGELOG.md)
           python3 eng/monorepo/changelog.py validate-version CHANGELOG.md "$CURRENT_VERSION"
           python3 eng/monorepo/changelog.py notes CHANGELOG.md "$CURRENT_VERSION" > "$RUNNER_TEMP/release-notes.md"
+          MAJOR="${CURRENT_VERSION%%.*}"
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "pending=true" >> "$GITHUB_OUTPUT"
+            echo "version=$CURRENT_VERSION" >> "$GITHUB_OUTPUT"
+            echo "dotnet_version=${MAJOR}.x" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           set +e
           git ls-remote --exit-code --tags origin "refs/tags/$CURRENT_VERSION" >/dev/null
           TAG_STATUS=$?
@@ -46,8 +63,23 @@ jobs:
               echo "pending=false" >> "$GITHUB_OUTPUT"
               ;;
             2)
+              # Branch -> allowed major version. Update this when main flips to 11.x
+              # (main -> 11, and add release/10.x -> 10).
+              case "$BRANCH" in
+                main) EXPECTED_MAJOR=10 ;;
+                net11) EXPECTED_MAJOR=11 ;;
+                *)
+                  echo "::error::Releases are not allowed from branch $BRANCH" >&2
+                  exit 1
+                  ;;
+              esac
+              if [ "$MAJOR" != "$EXPECTED_MAJOR" ]; then
+                echo "::error::Version $CURRENT_VERSION does not match branch $BRANCH (expected ${EXPECTED_MAJOR}.x)" >&2
+                exit 1
+              fi
               echo "pending=true" >> "$GITHUB_OUTPUT"
               echo "version=$CURRENT_VERSION" >> "$GITHUB_OUTPUT"
+              echo "dotnet_version=${MAJOR}.x" >> "$GITHUB_OUTPUT"
               ;;
             *)
               echo "Unable to query tag refs from origin" >&2
@@ -61,6 +93,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Wait for matching Build and test run
+        if: inputs.dry_run != true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -83,7 +116,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.x
+          dotnet-version: ${{ needs.detect.outputs.dotnet_version }}
       - name: Cache NuGet packages
         uses: actions/cache@v4
         with:
@@ -115,8 +148,16 @@ jobs:
         with:
           user: dsyme
       - name: Push packages
+        if: inputs.dry_run != true
         run: dotnet nuget push "nupkgs/*" --source https://api.nuget.org/v3/index.json --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}"
       - name: Create GitHub release
+        if: inputs.dry_run != true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ needs.detect.outputs.version }}" --target "$GITHUB_SHA" --title "${{ needs.detect.outputs.version }}" --notes-file "$RUNNER_TEMP/release-notes.md"
+          VERSION: ${{ needs.detect.outputs.version }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          FLAGS=()
+          case "$VERSION" in *-*) FLAGS+=(--prerelease) ;; esac
+          case "$BRANCH" in release/*) FLAGS+=(--latest=false) ;; esac
+          gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" "${FLAGS[@]}"
