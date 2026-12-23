@@ -15,6 +15,7 @@
 ### Changed
 - Corrected the `DispatchThrottle` exception-handling documentation.
 - Added tests for the `Cmd` combinators (`map`, `batch`, `ofMsgOption`, `OfFunc`, `OfAsync*` and `OfTask`).
+- Updated `Microsoft.NET.Test.Sdk` to 18.13.0 and the `Microsoft.Extensions.*` packages to 10.0.16.
 
 ## [10.0.6] - 2026-12-06
 
