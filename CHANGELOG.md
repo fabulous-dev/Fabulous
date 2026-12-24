@@ -11,11 +11,15 @@
 - Corrected the `DispatchThrottle` exception-handling documentation (#1449).
 - Removed a duplicate changelog version validation step from the pull request workflow (#1451).
 - Updated the release workflow to select the .NET SDK by release major version and reject versions that do not match their branch, added a dry-run option, and enabled CI and release triggers for the `net11` branch (#1452).
+- Added UIKit scene lifecycle support (a `SceneDelegate` and `UIApplicationSceneManifest`) for iOS and Mac Catalyst to the MAUI blank template and HelloWorld sample, and updated the template's default `Microsoft.Maui.Controls` version to 10.0.110 (#1461).
 
 ### Changed
 - Corrected the `DispatchThrottle` exception-handling documentation.
 - Added tests for the `Cmd` combinators (`map`, `batch`, `ofMsgOption`, `OfFunc`, `OfAsync*` and `OfTask`).
 - Updated `Microsoft.NET.Test.Sdk` to 18.13.0 and the `Microsoft.Extensions.*` packages to 10.0.16.
+- Added the missing changelog entries for #1447, #1448, #1449, #1451 and #1452 (#1454).
+- Updated `Microsoft.NET.Test.Sdk` from 18.10.1 to 18.13.0, and `Microsoft.Extensions.Configuration`, `DependencyInjection`, `Logging` and `Logging.Abstractions` from 10.0.11 to 10.0.16 (#1456).
+- Changed the `Cmd` tests to construct the disposable `ScheduledCallback` with `new` (#1459).
 
 ## [10.0.6] - 2026-12-06
 
