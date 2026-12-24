@@ -80,13 +80,17 @@ module Sub =
         let empty = List.empty<SubId * IDisposable>
 
         let diff (activeSubs: (SubId * IDisposable) list) (sub: Sub<'msg>) =
-            let keys = HashSet<SubId>(activeSubs |> List.map fst)
-            let dupes, newKeys, newSubs = NewSubs.calculate sub
-
-            if keys.SetEquals(newKeys) then
-                dupes, [], activeSubs, []
+            // Runs on every message, so avoid allocating when the program has no subscriptions
+            if activeSubs.IsEmpty && sub.IsEmpty then
+                [], [], activeSubs, []
             else
-                let toKeep, toStop = activeSubs |> List.partition(fun (k, _) -> newKeys.Contains(k))
+                let keys = HashSet<SubId>(activeSubs |> List.map fst)
+                let dupes, newKeys, newSubs = NewSubs.calculate sub
 
-                let toStart = newSubs |> List.filter(fun (k, _) -> not(keys.Contains(k)))
-                dupes, toStop, toKeep, toStart
+                if keys.SetEquals(newKeys) then
+                    dupes, [], activeSubs, []
+                else
+                    let toKeep, toStop = activeSubs |> List.partition(fun (k, _) -> newKeys.Contains(k))
+
+                    let toStart = newSubs |> List.filter(fun (k, _) -> not(keys.Contains(k)))
+                    dupes, toStop, toKeep, toStart
