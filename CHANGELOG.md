@@ -12,6 +12,7 @@
 - Removed a duplicate changelog version validation step from the pull request workflow (#1451).
 - Updated the release workflow to select the .NET SDK by release major version and reject versions that do not match their branch, added a dry-run option, and enabled CI and release triggers for the `net11` branch (#1452).
 - Added UIKit scene lifecycle support (a `SceneDelegate` and `UIApplicationSceneManifest`) for iOS and Mac Catalyst to the MAUI blank template and HelloWorld sample, and updated the template's default `Microsoft.Maui.Controls` version to 10.0.110 (#1461).
+- Avoided allocations on every message in subscription diffing when a program has no subscriptions.
 
 ### Changed
 - Corrected the `DispatchThrottle` exception-handling documentation.

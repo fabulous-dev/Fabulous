@@ -24,6 +24,17 @@ module SubTests =
         Assert.That(toKeep, Is.EqualTo(activeSubs))
 
     [<Test>]
+    let ``diff does nothing when there are no active or requested subscriptions`` () =
+        let sub: Sub<int> = []
+
+        let dupes, toStop, toKeep, toStart = Sub.Internal.diff Sub.Internal.empty sub
+
+        Assert.That(dupes, Is.Empty)
+        Assert.That(toStop, Is.Empty)
+        Assert.That(toKeep, Is.Empty)
+        Assert.That(toStart, Is.Empty)
+
+    [<Test>]
     let ``diff detects subs to start and stop`` () =
         let activeSubs = [ [ "a" ], noopDispose; [ "b" ], noopDispose ]
 
