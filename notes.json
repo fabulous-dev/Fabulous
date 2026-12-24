@@ -44,7 +44,7 @@
     {
       "area": "docs",
       "checked_at": "2026-12-24",
-      "result": "Opened PR removing duplicate Unreleased changelog entries (branch repo-assist/improve-changelog-duplicates-2026-12-24).",
+      "result": "Command #1466: audited changelog for PRs merged 2026-12-18..24; opened PR (branch repo-assist/changelog-7day-audit-2026-12-24).",
       "follow_up": "Check PR state."
     },
     {
