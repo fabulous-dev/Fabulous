@@ -6,19 +6,24 @@
 - Added a temporary workaround for the .NET 10.0.16 iOS simulator code-signing issue that causes CI builds to fail (dotnet/runtime#139072, #1438, #1439).
 - Removed the unneeded `Microsoft.Maui.Controls.Compatibility` package reference from the MAUI samples, tests, and blank template (#1441).
 - Changed the MAUI workload from Tizen to Android in CI (#1442).
+- Fixed the indentation of the MAUI workload installation step in the MAUI template verification workflow (#1443).
 - Fixed release version validation rejecting 11.0.x versions, and added a CI check covering both release lines (#1447).
 - Added missing test coverage for the `Cmd` combinators (#1448).
 - Corrected the `DispatchThrottle` exception-handling documentation (#1449).
 - Removed a duplicate changelog version validation step from the pull request workflow (#1451).
 - Updated the release workflow to select the .NET SDK by release major version and reject versions that do not match their branch, added a dry-run option, and enabled CI and release triggers for the `net11` branch (#1452).
 - Added UIKit scene lifecycle support (a `SceneDelegate` and `UIApplicationSceneManifest`) for iOS and Mac Catalyst to the MAUI blank template and HelloWorld sample, and updated the template's default `Microsoft.Maui.Controls` version to 10.0.110 (#1461).
-- Avoided allocations on every message in subscription diffing when a program has no subscriptions.
+- Avoided allocations on every message in subscription diffing when a program has no subscriptions (#1465).
 
 ### Changed
+- Revised the changelog with recent fixes and workarounds (#1440).
+- Added the missing changelog entries for #1441 and #1442 (#1445).
 - Added the missing changelog entries for #1447, #1448, #1449, #1451 and #1452 (#1454).
 - Updated `Microsoft.NET.Test.Sdk` from 18.10.1 to 18.13.0, and `Microsoft.Extensions.Configuration`, `DependencyInjection`, `Logging` and `Logging.Abstractions` from 10.0.11 to 10.0.16 (#1456).
 - Changed the `Cmd` tests to construct the disposable `ScheduledCallback` with `new` (#1459).
-- Removed duplicate entries from the `[Unreleased]` changelog section.
+- Added the missing changelog entries for #1454, #1456, #1459 and #1461 (#1463).
+- Removed duplicate entries from the `[Unreleased]` changelog section (#1464).
+- Audited the last seven days of merged pull requests and added the missing changelog entries and PR references.
 
 ## [10.0.6] - 2026-12-06
 
