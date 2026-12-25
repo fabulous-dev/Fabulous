@@ -88,7 +88,8 @@ type StateExtensions =
                 | ValueSome value -> value
                 | ValueNone ->
                     let value = fn.Invoke()
-                    context.SetValue(key, value)
+                    // Initialising the default must not request another render
+                    context.SetValueInternal(key, value)
                     value
 
             let stateValue = StateValue<'T>(context, key, value)
