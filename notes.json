@@ -37,21 +37,21 @@
   "checks": [
     {
       "area": "ci",
-      "checked_at": "2026-12-24",
-      "result": "Dry-run NuGet login skip rejected (#1458): login in dry runs is intentional. Do not propose again.",
+      "checked_at": "2026-12-25",
+      "result": "Dry-run NuGet login skip rejected (#1458): login in dry runs is intentional. Do not propose again. 2026-12-25 workflow check: no change identified.",
       "follow_up": "None."
     },
     {
       "area": "docs",
       "checked_at": "2026-12-24",
-      "result": "Command #1466: audited changelog for PRs merged 2026-12-18..24; opened PR (branch repo-assist/changelog-7day-audit-2026-12-24).",
-      "follow_up": "Check PR state."
+      "result": "Changelog audit PR #1467 merged.",
+      "follow_up": "None."
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-24",
-      "result": "105 core tests pass. Opened perf PR for Sub.diff empty case (branch repo-assist/perf-sub-diff-empty-2026-12-24).",
-      "follow_up": "Check PR state. dotnet needs XDG_RUNTIME_DIR under /tmp/gh-aw/agent."
+      "checked_at": "2026-12-25",
+      "result": "Opened null/None component state fix PR (109 tests pass; branch repo-assist/fix-component-null-state-2026-12-25) and EnvironmentContext.Set log fix PR (108 pass; branch repo-assist/improve-environment-log-2026-12-25).",
+      "follow_up": "Check PR states; both edit CHANGELOG and tests fsproj, so may conflict. Set XDG_RUNTIME_DIR under /tmp/gh-aw/agent; run fantomas --check per directory."
     }
   ],
   "completed_actions": [],
