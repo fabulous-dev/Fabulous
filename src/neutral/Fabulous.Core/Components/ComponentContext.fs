@@ -23,6 +23,9 @@ we can leverage the inlining capabilities of the ComponentBuilder to create an a
 type ComponentContext(initialSize: int) =
     static let mutable nextId = 0
 
+    // An empty slot is null, so a stored null (e.g. None) needs its own marker
+    static let nullValue = obj()
+
     static let getNextId () =
         nextId <- nextId + 1
         nextId
@@ -58,11 +61,19 @@ type ComponentContext(initialSize: int) =
 
         if isNull value then
             ValueNone
+        elif obj.ReferenceEquals(value, nullValue) then
+            ValueSome Unchecked.defaultof<'T>
         else
             ValueSome(unbox<'T> value)
 
     [<EditorBrowsable(EditorBrowsableState.Never)>]
-    member this.SetValueInternal(key: int, value: 'T) = values[key] <- box value
+    member this.SetValueInternal(key: int, value: 'T) =
+        this.ResizeIfNeeded(key + 1)
+
+        values[key] <-
+            match box value with
+            | null -> nullValue
+            | boxed -> boxed
 
     member this.SetValue(key: int, value: 'T) =
         this.SetValueInternal(key, value)

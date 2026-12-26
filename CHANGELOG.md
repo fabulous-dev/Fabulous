@@ -15,6 +15,7 @@
 - Added UIKit scene lifecycle support (a `SceneDelegate` and `UIApplicationSceneManifest`) for iOS and Mac Catalyst to the MAUI blank template and HelloWorld sample, and updated the template's default `Microsoft.Maui.Controls` version to 10.0.110 (#1461).
 - Avoided allocations on every message in subscription diffing when a program has no subscriptions (#1465).
 - Fixed `EnvironmentContext.Set` logging the key as the format string, which garbled the debug message and threw `FormatException` for keys containing braces.
+- Fixed component state holding `None` or `null` being treated as uninitialised, which reverted it to its default and could cause a stack overflow when re-rendering with a `None` or `null` default. Initialising `Context.State` also no longer triggers an extra render.
 
 ### Changed
 - Revised the changelog with recent fixes and workarounds (#1440).

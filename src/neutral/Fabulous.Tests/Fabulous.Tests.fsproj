@@ -14,6 +14,7 @@
     <Compile Include="APISketchTests\TestUI.ComponentBuilders.fs" />
     <Compile Include="APISketchTests\APISketchTests.fs" />
     <Compile Include="APISketchTests\ComponentOnReceiveTests.fs" />
+    <Compile Include="APISketchTests\ComponentStateTests.fs" />
     <Compile Include="Generators.fs" />
     <Compile Include="AttributesTests.fs" />
     <Compile Include="EnvironmentContextTests.fs" />
