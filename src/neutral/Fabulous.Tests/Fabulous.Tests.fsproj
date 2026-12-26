@@ -17,6 +17,7 @@
     <Compile Include="APISketchTests\ComponentStateTests.fs" />
     <Compile Include="Generators.fs" />
     <Compile Include="AttributesTests.fs" />
+    <Compile Include="EnvironmentContextTests.fs" />
     <Compile Include="ViewTests.fs" />
     <Compile Include="ArrayTests.fs" />
     <Compile Include="WidgetDiffTests.fs" />

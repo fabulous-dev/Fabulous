@@ -71,7 +71,7 @@ and [<AllowNullLiteral>] EnvironmentContext(logger: Logger, inheritedContext: En
 
         if values.ContainsKey(key.Key) || inheritedContext = null then
             let (EnvironmentAttributeKey envKey) = key.Key
-            logger.Debug(envKey, "EnvironmentContext '{0}' set value '{1}' to '{2}'", id, key, value)
+            logger.Debug("EnvironmentContext '{0}' set value '{1}' to '{2}'", id, envKey, value)
             let boxedValue = box value
             values[key.Key] <- boxedValue
             valueChanged.Trigger(EnvironmentValueChanged(id, fromUserCode, key.Key, ValueSome boxedValue))
