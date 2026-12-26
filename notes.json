@@ -49,9 +49,15 @@
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-25",
-      "result": "Opened null/None component state fix PR (109 tests pass; branch repo-assist/fix-component-null-state-2026-12-25) and EnvironmentContext.Set log fix PR (108 pass; branch repo-assist/improve-environment-log-2026-12-25).",
-      "follow_up": "Check PR states; both edit CHANGELOG and tests fsproj, so may conflict. Set XDG_RUNTIME_DIR under /tmp/gh-aw/agent; run fantomas --check per directory."
+      "checked_at": "2026-12-26",
+      "result": "#1468 and #1469 merged; released in 10.0.7.",
+      "follow_up": "Set XDG_RUNTIME_DIR and NUGET_PACKAGES under /tmp/gh-aw/agent; run fantomas --check per directory."
+    },
+    {
+      "area": "performance",
+      "checked_at": "2026-12-26",
+      "result": "Opened attribute sort early-exit PR (branch repo-assist/perf-attribute-sort-2026-12-26). Cmd.map, CollectionBuilder, StackArray3.combine and Sub diff already optimised.",
+      "follow_up": "Check PR state. Minor candidate: Some allocation in Dispatch.getCanDispatchAndMapMsg."
     }
   ],
   "completed_actions": [],
