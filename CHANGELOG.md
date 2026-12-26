@@ -1,7 +1,9 @@
 ## [Unreleased]
-
+ 
+## [10.0.7] - 2026-12-26
+ 
 ### Fixed
-
+ 
 - Fixed GitHub Actions workflow permission declarations to address code scanning alerts (#1436, #1437).
 - Added a temporary workaround for the .NET 10.0.16 iOS simulator code-signing issue that causes CI builds to fail (dotnet/runtime#139072, #1438, #1439).
 - Removed the unneeded `Microsoft.Maui.Controls.Compatibility` package reference from the MAUI samples, tests, and blank template (#1441).
@@ -14,9 +16,9 @@
 - Updated the release workflow to select the .NET SDK by release major version and reject versions that do not match their branch, added a dry-run option, and enabled CI and release triggers for the `net11` branch (#1452).
 - Added UIKit scene lifecycle support (a `SceneDelegate` and `UIApplicationSceneManifest`) for iOS and Mac Catalyst to the MAUI blank template and HelloWorld sample, and updated the template's default `Microsoft.Maui.Controls` version to 10.0.110 (#1461).
 - Avoided allocations on every message in subscription diffing when a program has no subscriptions (#1465).
-- Fixed `EnvironmentContext.Set` logging the key as the format string, which garbled the debug message and threw `FormatException` for keys containing braces.
-- Fixed component state holding `None` or `null` being treated as uninitialised, which reverted it to its default and could cause a stack overflow when re-rendering with a `None` or `null` default. Initialising `Context.State` also no longer triggers an extra render.
-
+- Fixed `EnvironmentContext.Set` logging the key as the format string, which garbled the debug message and threw `FormatException` for keys containing braces (#1469).
+- Fixed component state holding `None` or `null` being treated as uninitialised, which reverted it to its default and could cause a stack overflow when re-rendering with a `None` or `null` default. Initialising `Context.State` also no longer triggers an extra render, and setting state on a disposed component is now ignored instead of throwing (#1468).
+ 
 ### Changed
 - Revised the changelog with recent fixes and workarounds (#1440).
 - Added the missing changelog entries for #1441 and #1442 (#1445).
@@ -25,7 +27,7 @@
 - Changed the `Cmd` tests to construct the disposable `ScheduledCallback` with `new` (#1459).
 - Added the missing changelog entries for #1454, #1456, #1459 and #1461 (#1463).
 - Removed duplicate entries from the `[Unreleased]` changelog section (#1464).
-- Audited the last seven days of merged pull requests and added the missing changelog entries and PR references.
+- Audited the last seven days of merged pull requests and added the missing changelog entries and PR references (#1467).
 
 ## [10.0.6] - 2026-12-06
 
