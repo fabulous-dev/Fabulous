@@ -1,5 +1,8 @@
 ## [Unreleased]
  
+### Changed
+- Made attribute sorting stop early, so widgets whose attributes are already in order are sorted in linear rather than quadratic time.
+
 ## [10.0.7] - 2026-12-26
  
 ### Fixed
