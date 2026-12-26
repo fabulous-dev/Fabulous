@@ -24,6 +24,31 @@ type ``Array tests``() =
         Assert.True(Object.ReferenceEquals(arrC, arrB))
 
     [<Test>]
+    member _.``Array.sortInPlace sorts all permutations and keeps duplicate keys in their original order``() =
+        let rec permutations (items: 'a list) : 'a list list =
+            match items with
+            | [] -> [ [] ]
+            | _ ->
+                [ for i in 0 .. items.Length - 1 do
+                      for rest in permutations(List.removeAt i items) -> items[i] :: rest ]
+
+        for input in permutations [ (1, 'a'); (2, 'b'); (2, 'c'); (3, 'd'); (3, 'e') ] do
+            let actual = Fabulous.Array.sortInPlace fst (Array.ofList input)
+            let expected = input |> List.sortBy fst |> Array.ofList
+            Assert.AreEqual(expected, actual)
+
+    [<Test>]
+    member _.``Array.sortInPlace compares each adjacent pair once when already sorted``() =
+        let mutable keyReads = 0
+
+        let getKey x =
+            keyReads <- keyReads + 1
+            x
+
+        Fabulous.Array.sortInPlace getKey [| 1..10 |] |> ignore
+        Assert.AreEqual(18, keyReads)
+
+    [<Test>]
     member _.``StackArray3.sortInPlace sorts all permutations of 3 elements correctly``() =
         let permutations =
             [ (1, 2, 3); (1, 3, 2); (2, 1, 3); (2, 3, 1); (3, 1, 2); (3, 2, 1) ]
