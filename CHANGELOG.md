@@ -1,5 +1,9 @@
 ## [Unreleased]
- 
+
+### Changed
+
+- Removed the unused `System.Memory` and `FSharp.Android.Resource` versions from the central package catalog.
+
 ## [10.0.7] - 2026-12-26
  
 ### Fixed
