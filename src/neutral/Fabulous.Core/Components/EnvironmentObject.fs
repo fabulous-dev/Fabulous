@@ -1,6 +1,7 @@
 namespace Fabulous
 
 open System
+open System.ComponentModel
 open System.Runtime.CompilerServices
 
 type EnvironmentObjectRequest<'T> = delegate of unit -> EnvironmentKey<'T>
@@ -15,6 +16,28 @@ type EnvironmentObject() =
 
     interface IDisposable with
         member this.Dispose() = this.Dispose()
+
+/// Tracks the change subscription of a component to an EnvironmentObject.
+[<Sealed; EditorBrowsable(EditorBrowsableState.Never)>]
+type EnvironmentObjectSubscription(context: ComponentContext) =
+    let mutable source: obj = null
+    let mutable subscription: IDisposable = null
+
+    member private this.Unsubscribe() =
+        if not(isNull subscription) then
+            subscription.Dispose()
+            subscription <- null
+
+        source <- null
+
+    member this.SubscribeTo(value: EnvironmentObject) =
+        if not(obj.ReferenceEquals(source, value)) then
+            this.Unsubscribe()
+            subscription <- value.Changed.Subscribe(fun () -> context.NeedsRender())
+            source <- value
+
+    interface IDisposable with
+        member this.Dispose() = this.Unsubscribe()
 
 [<AutoOpen>]
 module EnvironmentObjectBuilders =
@@ -47,7 +70,6 @@ type EnvironmentObjectExtensions =
             let state = envContext.Get(envKey)
 
             // Listen to changes in the object
-            context.LinkDisposable($"env_{key}_sub", fun () -> state.Changed.Subscribe(fun () -> context.NeedsRender()))
-            |> ignore
+            context.LinkDisposable($"envobj_{key}", fun () -> new EnvironmentObjectSubscription(context)).SubscribeTo(state)
 
             (continuation state).Invoke(envContext, treeContext, context, bindings))

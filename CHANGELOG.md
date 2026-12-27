@@ -1,5 +1,9 @@
 ## [Unreleased]
- 
+
+### Fixed
+
+- Fixed components using `Context.EnvironmentObject` staying subscribed to the previous object after it was replaced in the environment, so changes to the new object did not re-render them.
+
 ## [10.0.7] - 2026-12-26
  
 ### Fixed
