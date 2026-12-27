@@ -37,9 +37,9 @@
   "checks": [
     {
       "area": "ci",
-      "checked_at": "2026-12-25",
-      "result": "Dry-run NuGet login skip rejected (#1458): login in dry runs is intentional. Do not propose again. 2026-12-25 workflow check: no change identified.",
-      "follow_up": "None."
+      "checked_at": "2026-12-27",
+      "result": "Dry-run NuGet login skip rejected (#1458); do not propose again. Opened PR removing unused System.Memory and FSharp.Android.Resource versions (branch repo-assist/eng-remove-unused-package-versions).",
+      "follow_up": "Check PR state. Possible: action pin style is mixed; MAUI restore needs workloads missing locally."
     },
     {
       "area": "docs",
@@ -49,14 +49,14 @@
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-26",
-      "result": "#1468 and #1469 merged; released in 10.0.7.",
+      "checked_at": "2026-12-27",
+      "result": "Opened EnvironmentObject resubscribe fix with test (branch repo-assist/improve-environment-object-resubscribe).",
       "follow_up": "Set XDG_RUNTIME_DIR and NUGET_PACKAGES under /tmp/gh-aw/agent; run fantomas --check per directory."
     },
     {
       "area": "performance",
       "checked_at": "2026-12-26",
-      "result": "Opened attribute sort early-exit PR (branch repo-assist/perf-attribute-sort-2026-12-26). Cmd.map, CollectionBuilder, StackArray3.combine and Sub diff already optimised.",
+      "result": "Attribute sort PR #1471. Cmd.map, CollectionBuilder, StackArray3.combine and Sub diff already optimised.",
       "follow_up": "Check PR state. Minor candidate: Some allocation in Dispatch.getCanDispatchAndMapMsg."
     }
   ],
