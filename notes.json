@@ -39,18 +39,18 @@
       "area": "ci",
       "checked_at": "2026-12-27",
       "result": "Dry-run NuGet login skip rejected (#1458); do not propose again. Opened PR removing unused System.Memory and FSharp.Android.Resource versions (branch repo-assist/eng-remove-unused-package-versions).",
-      "follow_up": "Check PR state. Possible: action pin style is mixed; MAUI restore needs workloads missing locally."
+      "follow_up": "Check PR #1473. Possible: action pin style is mixed; MAUI restore needs workloads missing locally."
     },
     {
       "area": "docs",
-      "checked_at": "2026-12-24",
-      "result": "Changelog audit PR #1467 merged.",
-      "follow_up": "None."
+      "checked_at": "2026-12-28",
+      "result": "Opened package README fix PR (branch repo-assist/basics-package-readmes).",
+      "follow_up": "Candidates: docs/api/SUMMARY.md has dead xamarinforms links (excluded from build); docs/architecture/using-nightly-builds.md is stale Xamarin.Forms (published; ask maintainer or rewrite)."
     },
     {
       "area": "tests",
       "checked_at": "2026-12-27",
-      "result": "Opened EnvironmentObject resubscribe fix with test (branch repo-assist/improve-environment-object-resubscribe).",
+      "result": "EnvironmentObject resubscribe fix with test is PR #1472.",
       "follow_up": "Set XDG_RUNTIME_DIR and NUGET_PACKAGES under /tmp/gh-aw/agent; run fantomas --check per directory."
     },
     {
