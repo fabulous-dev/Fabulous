@@ -19,12 +19,12 @@ open type Fabulous.Avalonia.View
 Now you can use the `TreeDataGrid` widget in your Fabulous app as follows:
 
 ```fsharp
-TreeDataGrid(colums)
+TreeDataGrid(columns)
 
-TreeDataGrid(colums, rows)
+TreeDataGrid(columns, rows)
 ```
 
-A full, working example is included in the [TreeDataGridPage](https://github.com/fabulous-dev/Fabulous.Avalonia/blob/main/samples/Gallery/Pages/TreeDataGridPage.fs) sample
+A full, working example is included in the [TreeDataGridPage](https://github.com/fabulous-dev/Fabulous/blob/main/samples/avalonia/Gallery/Pages/TreeDataGridPage.fs) sample
 
 ## Other useful links:
 - [Fabulous documentation](https://fabulous-dev.github.io/Fabulous/docs/)
