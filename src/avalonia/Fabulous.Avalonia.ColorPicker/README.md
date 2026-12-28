@@ -1,14 +1,14 @@
 ﻿## ColorPicker for Fabulous.Avalonia
 
 The ColorPicker control is a cross-platform view for selecting, previewing, and editing colors in a Fabulous.Avalonia app.
-It is based on the Avalonia . See the [Avalonia documentation]
+It is based on the Avalonia ColorPicker. See the [Avalonia documentation](https://docs.avaloniaui.net/) for more information.
 
 ### How to use
 - Add the `Fabulous.Avalonia.ColorPicker` package to your project.
 - Open `Fabulous.Avalonia` at the top of the file where you declare your Fabulous program (eg. Program.stateful).
 
 ```fsharp
-open Fabulous.Aavalonia
+open Fabulous.Avalonia
 
 open type Fabulous.Avalonia.View
 ```
@@ -40,7 +40,7 @@ ColorPreviewer(...)
     .hsvColor(model.ColorSpectrum.ToHsv())
 ```
 
-A full, working example is included in the [ColorPicker](https://github.com/fabulous-dev/Fabulous.Avalonia/blob/main/samples/Gallery/Pages/ColorPickerPage.fs) sample
+A full, working example is included in the [ColorPicker](https://github.com/fabulous-dev/Fabulous/blob/main/samples/avalonia/Gallery/Pages/ColorPickerPage.fs) sample
 
 ## Other useful links:
 - [Fabulous documentation](https://fabulous-dev.github.io/Fabulous/docs/)

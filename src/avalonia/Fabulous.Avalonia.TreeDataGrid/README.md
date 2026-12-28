@@ -24,7 +24,7 @@ TreeDataGrid(colums)
 TreeDataGrid(colums, rows)
 ```
 
-A full, working example is included in the [TreeDataGridPage](https://github.com/fabulous-dev/Fabulous.Avalonia/blob/main/samples/Gallery/Pages/TreeDataGridPage.fs) sample
+A full, working example is included in the [TreeDataGridPage](https://github.com/fabulous-dev/Fabulous/blob/main/samples/avalonia/Gallery/Pages/TreeDataGridPage.fs) sample
 
 ## Other useful links:
 - [Fabulous documentation](https://fabulous-dev.github.io/Fabulous/docs/)

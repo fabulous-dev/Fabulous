@@ -9,7 +9,7 @@ The data grid needs to be bound to an observable collection in a view model that
 - Open `Fabulous.Avalonia` at the top of the file where you declare your Fabulous program (eg. Program.stateful).
 
 ```fsharp
-open Fabulous.Aavalonia
+open Fabulous.Avalonia
 
 open type Fabulous.Avalonia.View
 ```
@@ -34,7 +34,7 @@ VStack() {
 
 ```
 
-A full, working example is included in the [DataGridPage](https://github.com/fabulous-dev/Fabulous.Avalonia/blob/main/samples/Gallery/Pages/DataGridPage.fs) sample
+A full, working example is included in the [DataGridPage](https://github.com/fabulous-dev/Fabulous/blob/main/samples/avalonia/Gallery/Pages/DataGridPage.fs) sample
 
 ## Other useful links:
 - [Fabulous documentation](https://fabulous-dev.github.io/Fabulous/docs/)
