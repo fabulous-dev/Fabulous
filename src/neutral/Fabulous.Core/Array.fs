@@ -62,14 +62,14 @@ module Array =
         let N = attrs.GetLength(0)
 
         for i in 1 .. N - 1 do
-            for j = i downto 1 do
-                let key = getKey attrs[j]
-                let prevKey = getKey attrs[j - 1]
+            let mutable j = i
 
-                if key < prevKey then
-                    let temp = attrs[j]
-                    attrs[j] <- attrs[j - 1]
-                    attrs[j - 1] <- temp
+            // Stop as soon as the element is in place, so sorted input costs O(n)
+            while j > 0 && getKey attrs[j] < getKey attrs[j - 1] do
+                let temp = attrs[j]
+                attrs[j] <- attrs[j - 1]
+                attrs[j - 1] <- temp
+                j <- j - 1
 
         attrs
 

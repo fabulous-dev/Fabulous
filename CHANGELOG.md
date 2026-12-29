@@ -8,6 +8,9 @@
 
 - Fixed package READMEs: corrected the `Fabulous.Aavalonia` typo in `open` snippets, pointed sample links at this repository instead of the retired one, completed the ColorPicker description, fixed the `colums` typo in the TreeDataGrid snippet, and removed a broken image from the MediaElement README.
  
+### Changed
+- Made attribute sorting stop early, so widgets whose attributes are already in order are sorted in linear rather than quadratic time.
+
 ## [10.0.7] - 2026-12-26
  
 ### Fixed
