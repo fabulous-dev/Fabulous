@@ -2,6 +2,7 @@
 
 ### Changed
 
+- Added a Components guide to the documentation.
 - Removed the unused `System.Memory` and `FSharp.Android.Resource` versions from the central package catalog.
 
 ### Fixed

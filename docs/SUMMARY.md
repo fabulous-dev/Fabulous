@@ -9,6 +9,7 @@
 * Core concepts
   * [Programs and commands](concepts/programs.md)
   * [UI and interaction](concepts/ui.md)
+  * [Components](concepts/components.md)
 * Guides
   * [Testing and debugging](guides/testing-debugging.md)
   * [Performance and collections](guides/performance.md)

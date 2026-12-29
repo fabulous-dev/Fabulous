@@ -18,7 +18,7 @@ An application-defined discriminated union describing requested effects as data.
 
 ## Component
 
-A stateful, composable Fabulous UI unit. Components can own local state, bind environment values, receive external events, and produce widgets.
+A stateful, composable Fabulous UI unit. Components can own local state, bind environment values, receive external events, and produce widgets. See [Components](concepts/components.md).
 
 ## Dispatch
 
