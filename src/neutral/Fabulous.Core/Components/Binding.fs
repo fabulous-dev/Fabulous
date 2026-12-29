@@ -42,20 +42,18 @@ type BindingExtensions =
             let key = int bindings
             let stateValue = fn.Invoke()
 
-            // Dispose previous subscription
-            match context.TryGetValue<IDisposable>(key) with
-            | ValueNone -> ()
-            | ValueSome d -> d.Dispose()
+            // The source component doesn't re-render its children, so this component must listen for changes itself.
+            // The subscription is disposed along with the context.
+            context.LinkDisposable(
+                $"binding:{key}",
+                fun () ->
+                    let sourceKey = stateValue.Key
 
-            // Subscribe to source context changes
-            let sourceKey = stateValue.Key
-
-            //let sub =
-            //    stateValue.Context.RenderNeeded.Subscribe(fun k ->
-            //        if k = sourceKey then
-            //            ctx.NeedsRender(key))
-            //
-            //ctx.SetValueInternal(key, sub)
+                    stateValue.Context.ValueChanged.Subscribe(fun changedKey ->
+                        if changedKey = sourceKey then
+                            context.NeedsRender())
+            )
+            |> ignore
 
             let bindingValue = BindingValue<'T>(stateValue)
 
