@@ -1,6 +1,7 @@
 namespace Fabulous
 
 open System
+open System.ComponentModel
 open System.Runtime.CompilerServices
 
 type EnvironmentObjectRequest<'T> = delegate of unit -> EnvironmentKey<'T>
@@ -15,6 +16,35 @@ type EnvironmentObject() =
 
     interface IDisposable with
         member this.Dispose() = this.Dispose()
+
+/// Tracks the change subscription of a component to an EnvironmentObject.
+[<Sealed; EditorBrowsable(EditorBrowsableState.Never)>]
+type EnvironmentObjectSubscription(context: ComponentContext) =
+    let mutable current: (struct (obj * IDisposable)) voption = ValueNone
+
+    member private this.Unsubscribe() =
+        match current with
+        | ValueSome(struct (_, subscription)) ->
+            current <- ValueNone
+            subscription.Dispose()
+        | ValueNone -> ()
+
+    member this.SubscribeTo(value: EnvironmentObject) =
+        let isCurrent =
+            match current with
+            | ValueSome(struct (source, _)) -> obj.ReferenceEquals(source, value)
+            | ValueNone -> false
+
+        if not isCurrent then
+            this.Unsubscribe()
+
+            // F# rules out null here, but C# callers and Unchecked.defaultof do not
+            if not(obj.ReferenceEquals(value, null)) then
+                let subscription = value.Changed.Subscribe(fun () -> context.NeedsRender())
+                current <- ValueSome(struct (box value, subscription))
+
+    interface IDisposable with
+        member this.Dispose() = this.Unsubscribe()
 
 [<AutoOpen>]
 module EnvironmentObjectBuilders =
@@ -47,7 +77,6 @@ type EnvironmentObjectExtensions =
             let state = envContext.Get(envKey)
 
             // Listen to changes in the object
-            context.LinkDisposable($"env_{key}_sub", fun () -> state.Changed.Subscribe(fun () -> context.NeedsRender()))
-            |> ignore
+            context.LinkDisposable($"envobj_{key}", fun () -> new EnvironmentObjectSubscription(context)).SubscribeTo(state)
 
             (continuation state).Invoke(envContext, treeContext, context, bindings))
