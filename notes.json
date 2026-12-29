@@ -49,8 +49,8 @@
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-27",
-      "result": "Re-reviewed PR #1472 on request: fixed NRE on null replacement, merged main, commented.",
+      "checked_at": "2026-12-29",
+      "result": "PR #1472 re-verified 115/115; code OK; CHANGELOG still conflicts (merge flattened on push); maintainer told",
       "follow_up": "Set XDG_RUNTIME_DIR and NUGET_PACKAGES under /tmp/gh-aw/agent; run fantomas --check per directory."
     },
     {
