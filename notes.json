@@ -22,6 +22,12 @@
       "state": "deferred",
       "updated_at": "2026-12-22",
       "note": "Investigation only; no code until maintainer approval."
+    },
+    {
+      "number": 1476,
+      "state": "commented",
+      "updated_at": "2026-12-29",
+      "note": "Posted TryGet proposal review; do not repeat without new human activity."
     }
   ],
   "fixes": [
