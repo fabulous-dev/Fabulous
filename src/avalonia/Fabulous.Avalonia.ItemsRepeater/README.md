@@ -7,7 +7,7 @@ The ItemsRepeater control is a cross-platform view for presenting lists of data.
 - Open `Fabulous.Avalonia` at the top of the file where you declare your Fabulous program (eg. Program.stateful).
 
 ```fsharp
-open Fabulous.Aavalonia
+open Fabulous.Avalonia
 
 open type Fabulous.Avalonia.View
 ```
@@ -20,7 +20,7 @@ Now you can use the `ItemsRepeater` widget in your Fabulous app as follows:
 ItemsRepeater(["Item 1"; "Item 2"; "Item 3"], fun x -> TextBlock(x))
 ```
 
-A full, working example is included in the [ItemsRepeaterPage](https://github.com/fabulous-dev/Fabulous.Avalonia/blob/main/samples/Gallery/Pages/ItemsRepeaterPage.fs) sample
+A full, working example is included in the [ItemsRepeaterPage](https://github.com/fabulous-dev/Fabulous/blob/main/samples/avalonia/Gallery/Pages/ItemsRepeaterPage.fs) sample
 
 ## Other useful links:
 - [Fabulous documentation](https://fabulous-dev.github.io/Fabulous/docs/)

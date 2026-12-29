@@ -20,21 +20,28 @@ type EnvironmentObject() =
 /// Tracks the change subscription of a component to an EnvironmentObject.
 [<Sealed; EditorBrowsable(EditorBrowsableState.Never)>]
 type EnvironmentObjectSubscription(context: ComponentContext) =
-    let mutable source: obj = null
-    let mutable subscription: IDisposable = null
+    let mutable current: (struct (obj * IDisposable)) voption = ValueNone
 
     member private this.Unsubscribe() =
-        if not(isNull subscription) then
+        match current with
+        | ValueSome(struct (_, subscription)) ->
+            current <- ValueNone
             subscription.Dispose()
-            subscription <- null
-
-        source <- null
+        | ValueNone -> ()
 
     member this.SubscribeTo(value: EnvironmentObject) =
-        if not(obj.ReferenceEquals(source, value)) then
+        let isCurrent =
+            match current with
+            | ValueSome(struct (source, _)) -> obj.ReferenceEquals(source, value)
+            | ValueNone -> false
+
+        if not isCurrent then
             this.Unsubscribe()
-            subscription <- value.Changed.Subscribe(fun () -> context.NeedsRender())
-            source <- value
+
+            // F# rules out null here, but C# callers and Unchecked.defaultof do not
+            if not(obj.ReferenceEquals(value, null)) then
+                let subscription = value.Changed.Subscribe(fun () -> context.NeedsRender())
+                current <- ValueSome(struct (box value, subscription))
 
     interface IDisposable with
         member this.Dispose() = this.Unsubscribe()
