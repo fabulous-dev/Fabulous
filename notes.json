@@ -38,26 +38,26 @@
     {
       "area": "ci",
       "checked_at": "2026-12-27",
-      "result": "Dry-run NuGet login skip rejected (#1458); do not propose again. Opened PR removing unused System.Memory and FSharp.Android.Resource versions (branch repo-assist/eng-remove-unused-package-versions).",
-      "follow_up": "Check PR #1473. Possible: action pin style is mixed; MAUI restore needs workloads missing locally."
+      "result": "Dry-run NuGet login skip rejected (#1458); do not propose again. PR #1473 (unused package versions) merged.",
+      "follow_up": "Possible: action pin style is mixed; MAUI restore needs workloads missing locally."
     },
     {
       "area": "docs",
       "checked_at": "2026-12-28",
-      "result": "Opened package README fix PR (branch repo-assist/basics-package-readmes).",
+      "result": "Package README fix PR #1474 merged.",
       "follow_up": "Candidates: docs/api/SUMMARY.md has dead xamarinforms links (excluded from build); docs/architecture/using-nightly-builds.md is stale Xamarin.Forms (published; ask maintainer or rewrite)."
     },
     {
       "area": "tests",
       "checked_at": "2026-12-27",
-      "result": "EnvironmentObject resubscribe fix with test is PR #1472.",
+      "result": "Re-reviewed PR #1472 on request: fixed NRE on null replacement, merged main, commented.",
       "follow_up": "Set XDG_RUNTIME_DIR and NUGET_PACKAGES under /tmp/gh-aw/agent; run fantomas --check per directory."
     },
     {
       "area": "performance",
       "checked_at": "2026-12-26",
-      "result": "Attribute sort PR #1471. Cmd.map, CollectionBuilder, StackArray3.combine and Sub diff already optimised.",
-      "follow_up": "Check PR state. Minor candidate: Some allocation in Dispatch.getCanDispatchAndMapMsg."
+      "result": "Attribute sort PR #1471 merged. Cmd.map, CollectionBuilder, StackArray3.combine and Sub diff already optimised.",
+      "follow_up": "Minor candidate: Some allocation in Dispatch.getCanDispatchAndMapMsg."
     }
   ],
   "completed_actions": [],
