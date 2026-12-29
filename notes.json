@@ -38,14 +38,22 @@
       "status": "closed",
       "updated_at": "2026-10-18",
       "note": "Maintainer instruction: do NOT act on #1376 or reopen/recreate #1418; maintainers only."
+    },
+    {
+      "issue": 1475,
+      "pr": null,
+      "branch": "repo-assist/fix-issue-1475-components-guide",
+      "status": "open",
+      "updated_at": "2026-12-29",
+      "note": "Draft guide PR; depends on branch repo-assist/fix-binding-child-rerender (Binding re-render fix)."
     }
   ],
   "checks": [
     {
       "area": "ci",
-      "checked_at": "2026-12-27",
+      "checked_at": "2026-12-29",
       "result": "Dry-run NuGet login skip rejected (#1458); do not propose again. PR #1473 (unused package versions) merged.",
-      "follow_up": "Possible: action pin style is mixed; MAUI restore needs workloads missing locally."
+      "follow_up": "Possible: mixed action pin style, no dependabot.yml; MAUI restore needs workloads missing locally."
     },
     {
       "area": "docs",
@@ -56,7 +64,7 @@
     {
       "area": "tests",
       "checked_at": "2026-12-29",
-      "result": "PR #1472 re-verified 115/115; code OK; CHANGELOG still conflicts (merge flattened on push); maintainer told",
+      "result": "Binding re-render fix PR opened with 3 tests; 118/118 pass.",
       "follow_up": "Set XDG_RUNTIME_DIR and NUGET_PACKAGES under /tmp/gh-aw/agent; run fantomas --check per directory."
     },
     {
