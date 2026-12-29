@@ -35,6 +35,7 @@ type ComponentContext(initialSize: int) =
     let disposables = System.Collections.Generic.Dictionary<string, IDisposable>()
 
     let renderNeeded = Event<unit>()
+    let valueChanged = Event<int>()
 
     // We assume that most components will have few values, so initialize it with a small array
     new() = new ComponentContext(3)
@@ -43,6 +44,10 @@ type ComponentContext(initialSize: int) =
 
     member this.RenderNeeded = renderNeeded.Publish
     member this.NeedsRender() = renderNeeded.Trigger()
+
+    /// Raised with the slot index after a value is changed through SetValue
+    [<EditorBrowsable(EditorBrowsableState.Never)>]
+    member this.ValueChanged = valueChanged.Publish
 
     member private this.ResizeIfNeeded(count: int) =
         // If the array is already big enough, we don't need to do anything
@@ -78,6 +83,7 @@ type ComponentContext(initialSize: int) =
     member this.SetValue(key: int, value: 'T) =
         this.SetValueInternal(key, value)
         this.NeedsRender()
+        valueChanged.Trigger(key)
 
     member this.LinkDisposable<'T when 'T :> IDisposable>(key: string, disposable: unit -> 'T) =
         if disposables.ContainsKey(key) then
