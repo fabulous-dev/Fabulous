@@ -41,18 +41,18 @@
     },
     {
       "issue": 1475,
-      "pr": null,
-      "branch": "repo-assist/fix-issue-1475-components-guide",
+      "pr": 1478,
+      "branch": "repo-assist/fix-issue-1475-components-guide-fc53e7b26495347d",
       "status": "open",
       "updated_at": "2026-12-29",
-      "note": "Draft guide PR; depends on branch repo-assist/fix-binding-child-rerender (Binding re-render fix)."
+      "note": "Draft guide PR; depends on #1477 (Binding re-render fix)."
     }
   ],
   "checks": [
     {
       "area": "ci",
-      "checked_at": "2026-12-29",
-      "result": "Dry-run NuGet login skip rejected (#1458); do not propose again. PR #1473 (unused package versions) merged.",
+      "checked_at": "2026-12-30",
+      "result": "No worthwhile engineering change made. Dry-run NuGet login skip rejected (#1458); do not propose again.",
       "follow_up": "Possible: mixed action pin style, no dependabot.yml; MAUI restore needs workloads missing locally."
     },
     {
@@ -63,8 +63,8 @@
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-29",
-      "result": "Binding re-render fix PR opened with 3 tests; 118/118 pass.",
+      "checked_at": "2026-12-30",
+      "result": "Opened PR for ViewRef tests + spurious Detached fix (branch repo-assist/test-viewref-2026-12-30); 120/120 pass.",
       "follow_up": "Set XDG_RUNTIME_DIR and NUGET_PACKAGES under /tmp/gh-aw/agent; run fantomas --check per directory."
     },
     {
