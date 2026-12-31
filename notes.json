@@ -57,15 +57,15 @@
     },
     {
       "area": "docs",
-      "checked_at": "2026-12-28",
-      "result": "Package README fix PR #1474 merged.",
-      "follow_up": "Candidates: docs/api/SUMMARY.md has dead xamarinforms links (excluded from build); docs/architecture/using-nightly-builds.md is stale Xamarin.Forms (published; ask maintainer or rewrite)."
+      "checked_at": "2026-12-31",
+      "result": "Added threading note to programs guide in Runner race PR.",
+      "follow_up": "docs/api/SUMMARY.md has dead xamarinforms links; using-nightly-builds.md is stale (excluded from MkDocs, listed in SUMMARY.md); asked maintainer in #1457."
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-30",
-      "result": "Opened PR for ViewRef tests + spurious Detached fix (branch repo-assist/test-viewref-2026-12-30); 120/120 pass.",
-      "follow_up": "Set XDG_RUNTIME_DIR and NUGET_PACKAGES under /tmp/gh-aw/agent; run fantomas --check per directory."
+      "checked_at": "2026-12-31",
+      "result": "Draft PR for Runner dispatch race (branch repo-assist/fix-runner-concurrent-dispatch); 116/116 pass.",
+      "follow_up": "Runner.stop not synchronised with in-flight update. Set XDG_RUNTIME_DIR, NUGET_PACKAGES under /tmp/gh-aw/agent; fantomas per file."
     },
     {
       "area": "performance",
