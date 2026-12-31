@@ -20,6 +20,7 @@
     <Compile Include="EnvironmentContextTests.fs" />
     <Compile Include="EnvironmentObjectTests.fs" />
     <Compile Include="ViewTests.fs" />
+    <Compile Include="ViewRefTests.fs" />
     <Compile Include="ArrayTests.fs" />
     <Compile Include="WidgetDiffTests.fs" />
     <Compile Include="CmdTests.fs" />
