@@ -1,6 +1,7 @@
 module Fabulous.Tests.RunnerTests
 
 open Fabulous
+open System.Threading
 open NUnit.Framework
 
 type Msg =
@@ -81,3 +82,40 @@ let ``Start without any dispatch leaves the model untouched`` () =
     runner.Dispatch(Later)
 
     Assert.That(history state, Is.EqualTo [| Later |])
+
+[<Test>]
+let ``Concurrent dispatches from several threads are neither lost nor stranded`` () =
+    let threadCount = 4
+    let messagesPerThread = 2000
+
+    for _ in 1..200 do
+        let program =
+            Program.statefulWithCmd (fun () -> 0, Cmd.none) (fun () count ->
+                Thread.SpinWait(20)
+                count + 1, Cmd.none)
+
+        let state = ref 0
+
+        let runner =
+            new Runner<unit, int, unit>((fun () -> state.Value), (fun m -> state.Value <- m), program)
+
+        runner.Start(())
+
+        use barrier = new Barrier(threadCount)
+
+        let threads =
+            Array.init threadCount (fun _ ->
+                Thread(fun () ->
+                    barrier.SignalAndWait()
+
+                    for _ in 1..messagesPerThread do
+                        runner.Dispatch(())
+                        Thread.SpinWait(60)))
+
+        for thread in threads do
+            thread.Start()
+
+        for thread in threads do
+            thread.Join()
+
+        Assert.That(state.Value, Is.EqualTo(threadCount * messagesPerThread))
