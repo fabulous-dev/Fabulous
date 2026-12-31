@@ -22,16 +22,17 @@ type ``ViewRef tests``() =
         let viewRef = ViewRef<obj>()
 
         Assert.That(viewRef.TryValue.IsNone, Is.True)
-
         Assert.Throws<Exception>(fun () -> viewRef.Value |> ignore) |> ignore
 
     [<Test>]
     member _.``Unsetting a never attached ViewRef does not raise Detached``() =
         let viewRef = ViewRef<obj>()
         let events = subscribe viewRef
+
         viewRef.Unbox.Unset()
+
         Assert.That(viewRef.TryValue.IsNone, Is.True)
-        Assert.That(events, Is.Empty)         
+        Assert.That(events, Is.Empty)
 
     [<Test>]
     member _.``Setting the same target twice raises Attached once``() =
@@ -91,7 +92,6 @@ type ``ViewRef tests``() =
             }
 
         let program = StatefulWidget.mkSimpleView (fun () -> true) (fun msg _ -> msg) view
-
         let instance = Run.Instance program
         let tree = instance.Start()
         let label = find<TestLabel> tree "label"
