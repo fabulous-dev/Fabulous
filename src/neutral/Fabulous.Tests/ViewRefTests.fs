@@ -26,6 +26,14 @@ type ``ViewRef tests``() =
         Assert.Throws<Exception>(fun () -> viewRef.Value |> ignore) |> ignore
 
     [<Test>]
+    member _.``Unsetting a never attached ViewRef does not raise Detached``() =
+        let viewRef = ViewRef<obj>()
+        let events = subscribe viewRef
+        viewRef.Unbox.Unset()
+        Assert.That(viewRef.TryValue.IsNone, Is.True)
+        Assert.That(events, Is.Empty)         
+
+    [<Test>]
     member _.``Setting the same target twice raises Attached once``() =
         let viewRef = ViewRef<obj>()
         let events = subscribe viewRef
