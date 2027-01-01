@@ -2,6 +2,7 @@ namespace Fabulous
 
 open System
 open System.ComponentModel
+open System.Threading
 
 (*
 ARCHITECTURE NOTES:
@@ -26,13 +27,15 @@ type ComponentContext(initialSize: int) =
     // An empty slot is null, so a stored null (e.g. None) needs its own marker
     static let nullValue = obj()
 
-    static let getNextId () =
-        nextId <- nextId + 1
-        nextId
+    static let getNextId () = Interlocked.Increment(&nextId)
 
     let id = getNextId()
     let mutable values = Array.zeroCreate initialSize
     let disposables = System.Collections.Generic.Dictionary<string, IDisposable>()
+
+    // Guards values and disposables, as state can be written from any thread.
+    // Never held while calling into render or dispose code, to avoid deadlocks
+    let sync = obj()
 
     let renderNeeded = Event<unit>()
 
@@ -55,9 +58,10 @@ type ComponentContext(initialSize: int) =
             values <- newArray
 
     member this.TryGetValue<'T>(key: int) =
-        this.ResizeIfNeeded(key + 1)
-
-        let value = values[key]
+        let value =
+            lock sync (fun () ->
+                this.ResizeIfNeeded(key + 1)
+                values[key])
 
         if isNull value then
             ValueNone
@@ -68,36 +72,45 @@ type ComponentContext(initialSize: int) =
 
     [<EditorBrowsable(EditorBrowsableState.Never)>]
     member this.SetValueInternal(key: int, value: 'T) =
-        this.ResizeIfNeeded(key + 1)
-
-        values[key] <-
+        let boxed =
             match box value with
             | null -> nullValue
             | boxed -> boxed
+
+        lock sync (fun () ->
+            this.ResizeIfNeeded(key + 1)
+            values[key] <- boxed)
 
     member this.SetValue(key: int, value: 'T) =
         this.SetValueInternal(key, value)
         this.NeedsRender()
 
     member this.LinkDisposable<'T when 'T :> IDisposable>(key: string, disposable: unit -> 'T) =
-        if disposables.ContainsKey(key) then
-            disposables[key] :?> 'T
-        else
-            let disposable = disposable()
-            disposables[key] <- disposable
-            disposable
+        lock sync (fun () ->
+            if disposables.ContainsKey(key) then
+                disposables[key] :?> 'T
+            else
+                let disposable = disposable()
+                disposables[key] <- disposable
+                disposable)
 
     member this.Dispose() =
-        for disposable in disposables do
-            disposable.Value.Dispose()
+        let linked = lock sync (fun () -> Seq.toArray disposables.Values)
 
-        disposables.Clear()
+        for disposable in linked do
+            disposable.Dispose()
 
-        for value in values do
+        lock sync (fun () -> disposables.Clear())
+
+        let current =
+            lock sync (fun () ->
+                let current = values
+                values <- Array.empty
+                current)
+
+        for value in current do
             if value :? IDisposable then
                 (value :?> IDisposable).Dispose()
-
-        values <- Array.empty
 
     interface IDisposable with
         member this.Dispose() = this.Dispose()
