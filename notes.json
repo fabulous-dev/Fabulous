@@ -28,6 +28,12 @@
       "state": "commented",
       "updated_at": "2026-12-29",
       "note": "Posted TryGet proposal review; do not repeat without new human activity."
+    },
+    {
+      "number": 1481,
+      "state": "deferred",
+      "updated_at": "2027-01-01",
+      "note": "Maintainer hold: take no action; wait for maintainers to decide next steps. #1482 merged."
     }
   ],
   "fixes": [
@@ -46,14 +52,6 @@
       "status": "closed",
       "updated_at": "2027-01-01",
       "note": "Maintainer closed #1478; will handle via #1475. Do not recreate or open a guide PR."
-    },
-    {
-      "issue": 1481,
-      "pr": 1482,
-      "branch": "repo-assist/fix-issue-1481-runner-lifecycle-dd88b6dca5fe5483",
-      "status": "open",
-      "updated_at": "2027-01-01",
-      "note": "Draft PR; pushed maintainer review changes. Maintainer must remove Fixes line from PR body (asked in comment); UI-thread decision open, issue must stay open."
     }
   ],
   "checks": [
