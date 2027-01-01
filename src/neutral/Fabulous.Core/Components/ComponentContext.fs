@@ -95,12 +95,14 @@ type ComponentContext(initialSize: int) =
                 disposable)
 
     member this.Dispose() =
-        let linked = lock sync (fun () -> Seq.toArray disposables.Values)
+        let linked =
+            lock sync (fun () ->
+                let linked = Seq.toArray disposables.Values
+                disposables.Clear()
+                linked)
 
         for disposable in linked do
             disposable.Dispose()
-
-        lock sync (fun () -> disposables.Clear())
 
         let current =
             lock sync (fun () ->

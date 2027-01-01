@@ -76,11 +76,14 @@ type Runner<'arg, 'model, 'msg>(getState: unit -> 'model, setState: 'model -> un
             if not handled then
                 release()
 
-    let updateSubs dispatch model =
+    let changeSubs dispatch subs =
         // A disposed Runner must not start any new subscription
         if not _stopped then
-            let subs = program.Subscribe(model)
             _activeSubs <- Sub.Internal.diff _activeSubs subs |> Sub.Internal.Fx.change onError dispatch
+
+    let updateSubs dispatch model =
+        if not _stopped then
+            changeSubs dispatch (program.Subscribe(model))
 
     let processMsg dispatch msg =
         let model = getState()
@@ -88,8 +91,13 @@ type Runner<'arg, 'model, 'msg>(getState: unit -> 'model, setState: 'model -> un
 
         // The Runner may have been disposed during the update, in which case the new model is discarded
         if not _stopped then
-            setState newModel
-            updateSubs dispatch newModel
+            // Subscribe before setState, so that the model is left unchanged if it throws
+            let subs = program.Subscribe(newModel)
+
+            if not _stopped then
+                setState newModel
+                // Checks again whether setState got the Runner disposed
+                changeSubs dispatch subs
 
         Cmd.exec (fun ex -> onError("Error updating", ex)) dispatch cmd
 

@@ -220,7 +220,7 @@ let ``Messages dispatched before Start are processed after Init`` () =
     Assert.That(history state, Is.EqualTo [| Later; FromInit |])
 
 // Counts how many times the subscription got started and stopped
-let private countingSub (started: int ref) (stopped: int ref) (_: Dispatch<Msg>) =
+let private countingSub (started: int ref) (stopped: int ref) (_: Dispatch<'msg>) =
     started.Value <- started.Value + 1
 
     { new System.IDisposable with
@@ -299,6 +299,53 @@ let ``Disposing while a subscription is starting stops it`` () =
 
     Assert.That(started.Value, Is.EqualTo 1)
     Assert.That(stopped.Value, Is.EqualTo 1)
+
+[<Test>]
+let ``Disposing from within setState does not start subscriptions`` () =
+    let started = ref 0
+    let stopped = ref 0
+    let dispose: (unit -> unit) ref = ref ignore
+
+    // "second" only becomes active with the model produced by the update
+    let program =
+        Program.statefulWithCmd (fun () -> 0, Cmd.none) (fun () count -> count + 1, Cmd.none)
+        |> Program.withSubscription(fun count ->
+            [ [ "first" ], countingSub started stopped
+              if count > 0 then
+                  [ "second" ], countingSub started stopped ])
+
+    let state = ref 0
+
+    let setState count =
+        state.Value <- count
+
+        if count > 0 then
+            dispose.Value()
+
+    let runner = new Runner<unit, int, unit>((fun () -> state.Value), setState, program)
+
+    dispose.Value <- (runner :> System.IDisposable).Dispose
+    runner.Start(())
+    runner.Dispatch(())
+
+    Assert.That(state.Value, Is.EqualTo 1)
+    Assert.That(started.Value, Is.EqualTo 1)
+    Assert.That(stopped.Value, Is.EqualTo 1)
+
+[<Test>]
+let ``A throwing Subscribe leaves the model unchanged`` () =
+    let subscribe (model: Msg list) =
+        if not model.IsEmpty then
+            failwith "subscribe"
+
+        []
+
+    let runner, state = create Cmd.none recordOnly subscribe
+    runner.Start(())
+
+    Assert.Throws<exn>(fun () -> runner.Dispatch(Later)) |> ignore
+
+    Assert.That(history state, Is.Empty)
 
 [<Test>]
 let ``A failing synchronous command is passed to the handler once`` () =
