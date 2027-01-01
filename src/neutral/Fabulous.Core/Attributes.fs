@@ -270,7 +270,7 @@ module Attributes =
                 let oldWidgets = oldValueOpt.Value
                 let span = ArraySlice.toSpan oldWidgets
 
-                for index = 0 to span.Length do
+                for index = 0 to span.Length - 1 do
                     let childView = box targetColl[index]
 
                     if not(isNull childView) then
