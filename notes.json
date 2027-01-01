@@ -46,6 +46,14 @@
       "status": "open",
       "updated_at": "2026-12-29",
       "note": "Draft guide PR; depends on #1477 (Binding re-render fix)."
+    },
+    {
+      "issue": 1481,
+      "pr": null,
+      "branch": "repo-assist/fix-issue-1481-runner-lifecycle",
+      "status": "open",
+      "updated_at": "2027-01-01",
+      "note": "Draft PR for runner/ComponentContext threading; UI-thread decision left to maintainers."
     }
   ],
   "checks": [
@@ -64,8 +72,8 @@
     {
       "area": "tests",
       "checked_at": "2027-01-01",
-      "result": "Addressed maintainer review on #1480: drain keeps going after handled update exceptions; 127/127 pass.",
-      "follow_up": "On #1480: Runner.stop ownership, start CAS on _processing, ComponentContext thread safety, disposal tests. Set XDG_RUNTIME_DIR, NUGET_PACKAGES under /tmp/gh-aw/agent; fantomas per file."
+      "result": "#1481 fixes; 136/136 core tests pass.",
+      "follow_up": "Set XDG_RUNTIME_DIR, NUGET_PACKAGES under /tmp/gh-aw/agent."
     },
     {
       "area": "performance",
