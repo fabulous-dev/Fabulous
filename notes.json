@@ -43,13 +43,13 @@
       "issue": 1475,
       "pr": 1478,
       "branch": "repo-assist/fix-issue-1475-components-guide-fc53e7b26495347d",
-      "status": "open",
-      "updated_at": "2026-12-29",
-      "note": "Draft guide PR; depends on #1477 (Binding re-render fix)."
+      "status": "closed",
+      "updated_at": "2027-01-01",
+      "note": "Maintainer closed #1478; will handle via #1475. Do not recreate or open a guide PR."
     },
     {
       "issue": 1481,
-      "pr": null,
+      "pr": 1482,
       "branch": "repo-assist/fix-issue-1481-runner-lifecycle",
       "status": "open",
       "updated_at": "2027-01-01",
@@ -72,8 +72,8 @@
     {
       "area": "tests",
       "checked_at": "2027-01-01",
-      "result": "#1481 fixes; 136/136 core tests pass.",
-      "follow_up": "Set XDG_RUNTIME_DIR, NUGET_PACKAGES under /tmp/gh-aw/agent."
+      "result": "Draft PR fixing collection attribute removal off-by-one (branch repo-assist/fix-collection-attribute-removal-2027-01-01); 130/130 on main base.",
+      "follow_up": "Lifecycle dispatch to nested children and View.lazyMap lack tests. Set XDG_RUNTIME_DIR, NUGET_PACKAGES under /tmp/gh-aw/agent."
     },
     {
       "area": "performance",
