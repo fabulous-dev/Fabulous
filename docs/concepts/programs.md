@@ -25,7 +25,7 @@ Program.statefulWithCmdMsg
 
 After choosing a constructor, attach rendering with `Program.withView` for the direct MVU style, or consume the program through `Context.Mvu` inside a component. Optional configuration includes `Program.withSubscription`, `Program.withLogger`, `Program.withTrace`, and `Program.withExceptionHandler`.
 
-Messages can be dispatched from any thread. The runner processes them one at a time, so `update` never runs concurrently with itself; it runs on whichever thread is currently draining the queue, which is not necessarily the thread that dispatched a given message.
+Messages can be dispatched from any thread. The runner processes them one at a time, so `update` never runs concurrently with itself; it runs on whichever thread is currently draining the queue, which is not necessarily the thread that dispatched a given message. So `Dispatch` can return before its message has been processed, and a thread that takes ownership of the queue, including the UI thread, keeps processing messages from other threads until the queue is empty. A producer that outpaces `update` can therefore freeze the UI; see [Throttling external updates](#throttling-external-updates).
 
 Keep `init`, `update`, and `view` deterministic. Put I/O and timers in commands, translate exceptions into messages where the UI can recover, and reserve the exception handler for uncaught failures.
 

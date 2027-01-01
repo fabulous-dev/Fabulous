@@ -119,3 +119,91 @@ let ``Concurrent dispatches from several threads are neither lost nor stranded``
             thread.Join()
 
         Assert.That(state.Value, Is.EqualTo(threadCount * messagesPerThread))
+
+// update throws on FromInit; the other messages are recorded, newest first
+let private createThrowing init handle =
+    let handled = ref 0
+    let state: Msg list ref = ref []
+
+    let update msg model =
+        if msg = FromInit then
+            failwith "boom"
+
+        msg :: model, Cmd.none
+
+    let program =
+        Program.statefulWithCmd init update
+        |> Program.withExceptionHandler(fun _ ->
+            handled.Value <- handled.Value + 1
+            handle)
+
+    let runner =
+        new Runner<unit, Msg list, Msg>((fun () -> state.Value), (fun m -> state.Value <- m), program)
+
+    runner, state, handled
+
+[<Test>]
+let ``A handled exception does not strand messages queued during Start`` () =
+    let runner, state, handled =
+        createThrowing (fun () -> [], Cmd.batch [ Cmd.ofMsg FromInit; Cmd.ofMsg Followup ]) true
+
+    runner.Start(())
+
+    Assert.That(history state, Is.EqualTo [| Followup |])
+    Assert.That(handled.Value, Is.EqualTo 1)
+
+[<Test>]
+let ``A handled exception does not strand messages queued behind the failing one`` () =
+    let state: Msg list ref = ref []
+    let dispatch: Dispatch<Msg> ref = ref ignore
+
+    let update msg model =
+        if msg = Later then
+            dispatch.Value Followup
+            failwith "boom"
+
+        msg :: model, Cmd.none
+
+    let program =
+        Program.statefulWithCmd (fun () -> [], Cmd.none) update
+        |> Program.withExceptionHandler(fun _ -> true)
+
+    let runner =
+        new Runner<unit, Msg list, Msg>((fun () -> state.Value), (fun m -> state.Value <- m), program)
+
+    dispatch.Value <- runner.Dispatch
+    runner.Start(())
+
+    runner.Dispatch(Later)
+
+    Assert.That(history state, Is.EqualTo [| Followup |])
+
+[<Test>]
+let ``An unhandled exception propagates once and releases the update loop`` () =
+    let runner, state, handled = createThrowing (fun () -> [], Cmd.none) false
+    runner.Start(())
+
+    Assert.Throws<exn>(fun () -> runner.Dispatch(FromInit)) |> ignore
+    runner.Dispatch(Later)
+
+    Assert.That(history state, Is.EqualTo [| Later |])
+    Assert.That(handled.Value, Is.EqualTo 1)
+
+[<Test>]
+let ``An unhandled exception during Start's drain calls the handler once`` () =
+    let runner, state, handled = createThrowing (fun () -> [], Cmd.ofMsg FromInit) false
+
+    Assert.Throws<exn>(fun () -> runner.Start(())) |> ignore
+    runner.Dispatch(Later)
+
+    Assert.That(history state, Is.EqualTo [| Later |])
+    Assert.That(handled.Value, Is.EqualTo 1)
+
+[<Test>]
+let ``A handled exception in Init does not process messages`` () =
+    let runner, state, handled = createThrowing (fun () -> failwith "init") true
+
+    runner.Start(())
+
+    Assert.That(history state, Is.Empty)
+    Assert.That(handled.Value, Is.EqualTo 1)

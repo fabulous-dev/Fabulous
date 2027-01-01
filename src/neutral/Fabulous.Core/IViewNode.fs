@@ -5,6 +5,9 @@ open System
 type ViewRef(onAttached, onDetached) =
     let handle = System.WeakReference<obj>(null)
 
+    // Tracked separately because the weak reference can't tell "unset" apart from "collected"
+    let mutable isAttached = false
+
     /// Check if the new target is the same than the previous one
     /// This is done to avoid triggering change events when nothing changes
     member private _.IsSameTarget(target) =
@@ -15,10 +18,12 @@ type ViewRef(onAttached, onDetached) =
     member x.Set(target: obj) : unit =
         if not(x.IsSameTarget(target)) then
             handle.SetTarget(target)
+            isAttached <- true
             onAttached target
 
-    member x.Unset() : unit =
-        if not(x.IsSameTarget(null)) then
+    member _.Unset() : unit =
+        if isAttached then
+            isAttached <- false
             handle.SetTarget(null)
             onDetached()
 

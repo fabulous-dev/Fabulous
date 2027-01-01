@@ -12,7 +12,10 @@ type Runner<'arg, 'model, 'msg>(getState: unit -> 'model, setState: 'model -> un
     let mutable _activeSubs = Sub.Internal.empty
     // 1 while a thread owns the update loop, so that only one thread at a time runs it
     let mutable _processing = 0
+
+    [<VolatileField>]
     let mutable _stopped = false
+
     let queue = ConcurrentQueue<'msg>()
 
     let onError (message, exn) =
@@ -26,6 +29,18 @@ type Runner<'arg, 'model, 'msg>(getState: unit -> 'model, setState: 'model -> un
 
     let release () =
         Interlocked.Exchange(&_processing, 0) |> ignore
+
+    // Must only be called by the owner of the update loop.
+    // Releases ownership if the exception is going to propagate, including when the handler itself throws
+    let tryHandle ex =
+        let mutable handled = false
+
+        try
+            handled <- program.ExceptionHandler ex
+            handled
+        finally
+            if not handled then
+                release()
 
     let processMsg dispatch msg =
         let model = getState()
@@ -46,7 +61,12 @@ type Runner<'arg, 'model, 'msg>(getState: unit -> 'model, setState: 'model -> un
             let mutable msg = Unchecked.defaultof<'msg>
 
             while not _stopped && queue.TryDequeue(&msg) do
-                processMsg dispatch msg
+                // A handled exception must not strand the messages still in the queue
+                try
+                    processMsg dispatch msg
+                with ex ->
+                    if not(tryHandle ex) then
+                        reraise()
 
             release()
 
@@ -60,20 +80,16 @@ type Runner<'arg, 'model, 'msg>(getState: unit -> 'model, setState: 'model -> un
 
             // Otherwise the current owner of the update loop will process the message
             if tryAcquire() then
-                try
-                    drain dispatch
-                with ex ->
-                    release()
-
-                    if not(program.ExceptionHandler ex) then
-                        reraise()
+                drain dispatch
 
     let start arg =
-        try
-            _processing <- 1
+        let mutable initialized = false
+        _processing <- 1
 
+        try
             let model, cmd = program.Init(arg)
             setState model
+            initialized <- true
 
             // Start the subscriptions
             let subs = program.Subscribe(model)
@@ -81,14 +97,13 @@ type Runner<'arg, 'model, 'msg>(getState: unit -> 'model, setState: 'model -> un
 
             // Execute the commands
             Cmd.exec (fun ex -> onError("Error initializing", ex)) dispatch cmd
-
-            // Process the messages that were dispatched while starting
-            drain dispatch
         with ex ->
-            release()
-
-            if not(program.ExceptionHandler(ex)) then
+            if not(tryHandle ex) then
                 reraise()
+
+        // Process the messages that were dispatched while starting, unless there is no model to update.
+        // Kept outside of the try above because drain handles its own exceptions and releases ownership
+        if initialized then drain dispatch else release()
 
     let stop () =
         try
