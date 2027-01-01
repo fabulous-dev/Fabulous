@@ -2,6 +2,7 @@ namespace Fabulous
 
 open System
 open System.Collections.Concurrent
+open System.Threading
 
 // Runners are responsible for the Model-Update part of MVU.
 // Runner is created for the component itself. No point in reusing a runner for another component
@@ -9,8 +10,12 @@ open System.Collections.Concurrent
 /// Create a new Runner handling the update loop for the component
 type Runner<'arg, 'model, 'msg>(getState: unit -> 'model, setState: 'model -> unit, program: Program<'arg, 'model, 'msg>) =
     let mutable _activeSubs = Sub.Internal.empty
-    let mutable _reentering = false
+    // 1 while a thread owns the update loop, so that only one thread at a time runs it
+    let mutable _processing = 0
+
+    [<VolatileField>]
     let mutable _stopped = false
+
     let queue = ConcurrentQueue<'msg>()
 
     let onError (message, exn) =
@@ -19,47 +24,72 @@ type Runner<'arg, 'model, 'msg>(getState: unit -> 'model, setState: 'model -> un
         if not(program.ExceptionHandler ex) then
             raise ex
 
-    let processMsgs dispatch msg =
-        let mutable lastMsg = ValueSome msg
+    let tryAcquire () =
+        Interlocked.CompareExchange(&_processing, 1, 0) = 0
 
-        while not _stopped && lastMsg.IsSome do
-            let model = getState()
-            let newModel, cmd = program.Update(lastMsg.Value, model)
-            let subs = program.Subscribe(newModel)
+    let release () =
+        Interlocked.Exchange(&_processing, 0) |> ignore
 
-            setState newModel
+    // Must only be called by the owner of the update loop.
+    // Releases ownership if the exception is going to propagate, including when the handler itself throws
+    let tryHandle ex =
+        let mutable handled = false
 
-            _activeSubs <- Sub.Internal.diff _activeSubs subs |> Sub.Internal.Fx.change onError dispatch
+        try
+            handled <- program.ExceptionHandler ex
+            handled
+        finally
+            if not handled then
+                release()
 
-            Cmd.exec (fun ex -> onError("Error updating", ex)) dispatch cmd
+    let processMsg dispatch msg =
+        let model = getState()
+        let newModel, cmd = program.Update(msg, model)
+        let subs = program.Subscribe(newModel)
 
-            lastMsg <-
-                match queue.TryDequeue() with
-                | false, _ -> ValueNone
-                | true, msg -> ValueSome msg
+        setState newModel
+
+        _activeSubs <- Sub.Internal.diff _activeSubs subs |> Sub.Internal.Fx.change onError dispatch
+
+        Cmd.exec (fun ex -> onError("Error updating", ex)) dispatch cmd
+
+    // Must only be called by the owner of the update loop. Releases ownership once the queue is drained
+    let drain dispatch =
+        let mutable draining = true
+
+        while draining do
+            let mutable msg = Unchecked.defaultof<'msg>
+
+            while not _stopped && queue.TryDequeue(&msg) do
+                // A handled exception must not strand the messages still in the queue
+                try
+                    processMsg dispatch msg
+                with ex ->
+                    if not(tryHandle ex) then
+                        reraise()
+
+            release()
+
+            // Another thread may have enqueued after the last TryDequeue but before the release
+            draining <- not _stopped && not queue.IsEmpty && tryAcquire()
 
     let rec dispatch msg =
-        try
-            if _stopped then
-                () // Message arrived after Runner got disposed, simply discard it
-            else if _reentering then
-                queue.Enqueue(msg)
-            else
-                _reentering <- true
-                processMsgs dispatch msg
-                _reentering <- false
-        with ex ->
-            _reentering <- false
+        // Messages arriving after the Runner got disposed are simply discarded
+        if not _stopped then
+            queue.Enqueue(msg)
 
-            if not(program.ExceptionHandler ex) then
-                reraise()
+            // Otherwise the current owner of the update loop will process the message
+            if tryAcquire() then
+                drain dispatch
 
     let start arg =
-        try
-            _reentering <- true
+        let mutable initialized = false
+        _processing <- 1
 
+        try
             let model, cmd = program.Init(arg)
             setState model
+            initialized <- true
 
             // Start the subscriptions
             let subs = program.Subscribe(model)
@@ -67,18 +97,13 @@ type Runner<'arg, 'model, 'msg>(getState: unit -> 'model, setState: 'model -> un
 
             // Execute the commands
             Cmd.exec (fun ex -> onError("Error initializing", ex)) dispatch cmd
-
-            // Process the messages that were dispatched while starting
-            match queue.TryDequeue() with
-            | true, msg -> processMsgs dispatch msg
-            | false, _ -> ()
-
-            _reentering <- false
         with ex ->
-            _reentering <- false
-
-            if not(program.ExceptionHandler(ex)) then
+            if not(tryHandle ex) then
                 reraise()
+
+        // Process the messages that were dispatched while starting, unless there is no model to update.
+        // Kept outside of the try above because drain handles its own exceptions and releases ownership
+        if initialized then drain dispatch else release()
 
     let stop () =
         try
@@ -87,8 +112,6 @@ type Runner<'arg, 'model, 'msg>(getState: unit -> 'model, setState: 'model -> un
             Sub.Internal.Fx.stop onError _activeSubs
             _activeSubs <- Sub.Internal.empty
         with ex ->
-            _reentering <- false
-
             if not(program.ExceptionHandler(ex)) then
                 reraise()
 

@@ -7,6 +7,7 @@
 ### Fixed
 
 - Fixed `ViewRef` raising `Detached` when no control was attached, such as on a repeated `Unset`.
+- Fixed a race where messages dispatched concurrently from several threads (for example by `Cmd.OfAsync` or timer subscriptions) could run `update` in parallel or be left unprocessed, including messages still queued after a handled exception in `update`.
 - Fixed components using `Context.EnvironmentObject` staying subscribed to the previous object after it was replaced in the environment, so changes to the new object did not re-render them.
 - Fixed package READMEs: corrected the `Fabulous.Aavalonia` typo in `open` snippets, pointed sample links at this repository instead of the retired one, completed the ColorPicker description, fixed the `colums` typo in the TreeDataGrid snippet, and removed a broken image from the MediaElement README.
  
