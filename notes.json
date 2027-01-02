@@ -70,7 +70,7 @@
     {
       "area": "tests",
       "checked_at": "2027-01-02",
-      "result": "Draft PR fixing View.map over lazy' (branch repo-assist/fix-view-map-lazy-2027-01-02); 141/141 pass. Created Monthly Activity 2027-01 issue.",
+      "result": "PR #1486 updated on command: View.map with nested lazy now fails clearly; core 150/150, Avalonia 3/3.",
       "follow_up": "Untested: nested lifecycle dispatch. Verify Component.MergeAttributes key order. View.map skips same-type maps."
     },
     {
