@@ -1033,3 +1033,94 @@ module ``View map with lazy widgets`` =
 
         CollectionAssert.AreEqual(expected [ 7; 7; 7 ], received)
         Assert.AreEqual(2, viewCalls)
+
+    let private mappedChildView (_key: string) =
+        View.map (fun ChildClick -> 10) (Button("Child button", ChildClick).automationId("childButton"))
+
+    [<Test>]
+    let ``A reused lazy widget restores its inner mapping when View map is removed`` () =
+        let view count =
+            Stack() {
+                if count = 1 then
+                    View.lazy' mappedChildView "unchanged"
+                else
+                    View.map (fun id -> id + 100) (View.lazy' mappedChildView "unchanged")
+            }
+
+        let received = ResizeArray()
+
+        let update (msg: int) count =
+            received.Add(msg)
+            count + 1
+
+        let program = StatefulWidget.mkSimpleView (fun () -> 0) update view
+        let tree = Run.Instance(program).Start()
+        let button = find<TestButton> tree "childButton"
+
+        // mapped -> unmapped -> mapped, always on the same control
+        for _ in 1..3 do
+            button.Press()
+            Assert.AreSame(button, find<TestButton> tree "childButton")
+
+        // The outer mapping has to change the type, otherwise messages of the target type pass through
+        CollectionAssert.AreEqual([ 110; 10; 110 ], received)
+
+    let private nestedLazyError =
+        "View.map is not supported with nested View.lazy' widgets"
+
+    let private start view =
+        let program =
+            StatefulWidget.mkSimpleView (fun () -> 0) (fun _ count -> count + 1) view
+
+        Run.Instance(program).Start()
+
+    let private assertNestedLazyIsRejected view =
+        let ex = Assert.Throws<System.Exception>(fun () -> start view |> ignore)
+        StringAssert.Contains(nestedLazyError, ex.Message)
+
+    let private childButton (_key: int) =
+        Button("Child button", ChildClick).automationId("childButton")
+
+    let private lazyButton key = View.lazy' childButton key
+
+    [<Test>]
+    let ``View map around nested lazy widgets fails with a clear error`` () =
+        assertNestedLazyIsRejected(fun count -> View.map (fun msg -> ChildMessage(count, msg)) (View.lazy' lazyButton count))
+
+    [<Test>]
+    let ``View map between nested lazy widgets fails with a clear error`` () =
+        let lazyView key =
+            View.map (fun msg -> ChildMessage(key, msg)) (View.lazy' childButton key)
+
+        assertNestedLazyIsRejected(fun count -> View.lazy' lazyView count)
+
+    [<Test>]
+    let ``View map inside nested lazy widgets fails with a clear error`` () =
+        let mappedButton key =
+            View.map (fun msg -> ChildMessage(key, msg)) (childButton key)
+
+        let lazyView key = View.lazy' mappedButton key
+
+        assertNestedLazyIsRejected(fun count -> View.lazy' lazyView count)
+
+    [<Test>]
+    let ``lazyMap over a view function returning a lazy widget fails with a clear error`` () =
+        assertNestedLazyIsRejected(fun count -> View.lazyMap (fun msg -> ChildMessage(count, msg)) lazyButton count)
+
+    [<Test>]
+    let ``Adding View map to rendered nested lazy widgets fails with a clear error`` () =
+        let intButton (_key: int) =
+            Button("Child button", 1).automationId("childButton")
+
+        let lazyView key = View.lazy' intButton key
+
+        let view count =
+            if count = 0 then
+                View.lazy' lazyView 0
+            else
+                View.map (fun id -> id + 100) (View.lazy' lazyView 0)
+
+        let button = find<TestButton> (start view) "childButton"
+
+        let ex = Assert.Throws<System.Exception>(fun () -> button.Press())
+        StringAssert.Contains(nestedLazyError, ex.Message)

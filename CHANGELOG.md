@@ -6,7 +6,8 @@
 
 ### Fixed
 
-- Fix `View.map` on a `View.lazy'` widget throwing `Memo widget cannot have extra attributes`.
+- Fixed an `ArgumentOutOfRangeException` when a widget collection attribute was removed from an existing control between renders.
+- Fix `View.map` on a `View.lazy'` widget throwing `Memo widget cannot have extra attributes`. Combining `View.map` with nested `View.lazy'` widgets (a lazy view returning another lazy widget) now throws an error explaining that it is unsupported.
 - Fixed `ViewRef` raising `Detached` when no control was attached, such as on a repeated `Unset`.
 - Fixed thread-safety and lifecycle issues in components and the runner (#1481): `ComponentContext` is now synchronized; disposing during an `update` no longer starts subscriptions afterwards; messages dispatched before `Start` are processed after `init`; and an unhandled synchronous command failure is no longer passed to `ExceptionHandler` twice.
 - Fixed a race where messages dispatched concurrently from several threads (for example by `Cmd.OfAsync` or timer subscriptions) could run `update` in parallel or be left unprocessed, including messages still queued after a handled exception in `update`.

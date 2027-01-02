@@ -52,6 +52,16 @@ module Memo =
                 | ValueSome fn -> Some fn
                 | ValueNone -> None
 
+    // Every level of nested memo widgets shares the node's single MapMsg and MemoizedWidget slots,
+    // so a mapping can't be preserved across updates. Fail instead of losing it.
+    let private ensureSupportedNesting (data: MemoData) (memoizedWidget: Widget) (node: IViewNode) =
+        // MemoWidgetKey is declared below, so a memo widget is recognized by its attribute value
+        match memoizedWidget.ScalarAttributes with
+        | [| attr |] when (attr.Value :? MemoData) && (data.MapMsg.IsSome || node.MapMsg.IsSome) ->
+            failwith
+                "View.map is not supported with nested View.lazy' widgets (a lazy view function returning another lazy widget). Use a single View.lazy' level, or remove View.map."
+        | _ -> ()
+
     let private updateNode (prevData: MemoData voption) (data: MemoData voption) (node: IViewNode) : unit =
         match data with
         | ValueSome memoData ->
@@ -68,6 +78,8 @@ module Memo =
                     node.MemoizedWidget <- Some widget
                     Reconciler.update node.TreeContext.CanReuseView prevWidget widget node
                     widget
+
+            ensureSupportedNesting memoData memoizedWidget node
 
             let hadMapMsg =
                 match prevData with
@@ -118,6 +130,7 @@ module Memo =
                 // store widget that was used to produce this node
                 // to pass it to reconciler later on
                 node.MemoizedWidget <- Some memoizedWidget
+                ensureSupportedNesting memoData memoizedWidget node
 
                 if memoData.MapMsg.IsSome then
                     applyMapMsg memoData.MapMsg memoizedWidget node
