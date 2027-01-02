@@ -21,31 +21,61 @@ module Memo =
 
             /// Captures type of the marker memoized function produces
             MarkerType: Type
+
+            /// Message mapping applied by View.map on top of the memoized widget
+            MapMsg: ((obj -> obj) -> (obj -> obj)) voption
         }
 
     type Memoized<'t> = { phantom: 't }
 
-    let inline private compareAttributes (prev: MemoData) (next: MemoData) : ScalarAttributeComparison =
-        match (prev.KeyType = next.KeyType, prev.MarkerType = next.MarkerType) with
-        | true, true ->
-            match next.KeyComparer next.KeyData prev.KeyData with
-            | true -> ScalarAttributeComparison.Identical
-            | false -> ScalarAttributeComparison.Different
-        | _ -> ScalarAttributeComparison.Different
+    let private isSameKey (prev: MemoData) (next: MemoData) =
+        prev.KeyType = next.KeyType
+        && prev.MarkerType = next.MarkerType
+        && next.KeyComparer next.KeyData prev.KeyData
 
-    let inline private updateNode _ (data: MemoData voption) (node: IViewNode) : unit =
+    let private compareAttributes (prev: MemoData) (next: MemoData) : ScalarAttributeComparison =
+        // Mapping functions can't be compared, so always update to pick up the latest one
+        if prev.MapMsg.IsNone && next.MapMsg.IsNone && isSameKey prev next then
+            ScalarAttributeComparison.Identical
+        else
+            ScalarAttributeComparison.Different
+
+    let private applyMapMsg (wrap: ((obj -> obj) -> (obj -> obj)) voption) (memoizedWidget: Widget) (node: IViewNode) =
+        let inner =
+            AttributeHelpers.tryFindSimpleScalarAttribute MapMsg.MapMsg memoizedWidget
+
+        node.MapMsg <-
+            match wrap with
+            | ValueSome wrap -> Some(wrap(ValueOption.defaultValue id inner))
+            | ValueNone ->
+                match inner with
+                | ValueSome fn -> Some fn
+                | ValueNone -> None
+
+    let private updateNode (prevData: MemoData voption) (data: MemoData voption) (node: IViewNode) : unit =
         match data with
         | ValueSome memoData ->
-            let memoizedWidget = memoData.CreateWidget memoData.KeyData
-
             let prevWidget =
                 match node.MemoizedWidget with
                 | Some widget -> ValueSome(widget)
                 | _ -> ValueNone
 
-            node.MemoizedWidget <- Some memoizedWidget
+            let memoizedWidget =
+                match prevData, prevWidget with
+                | ValueSome prev, ValueSome widget when isSameKey prev memoData -> widget
+                | _ ->
+                    let widget = memoData.CreateWidget memoData.KeyData
+                    node.MemoizedWidget <- Some widget
+                    Reconciler.update node.TreeContext.CanReuseView prevWidget widget node
+                    widget
 
-            Reconciler.update node.TreeContext.CanReuseView prevWidget memoizedWidget node
+            let hadMapMsg =
+                match prevData with
+                | ValueSome prev -> prev.MapMsg.IsSome
+                | ValueNone -> false
+
+            if hadMapMsg || memoData.MapMsg.IsSome then
+                applyMapMsg memoData.MapMsg memoizedWidget node
 
         | ValueNone -> ()
 
@@ -53,7 +83,7 @@ module Memo =
         SimpleScalarAttributeDefinition.CreateAttributeData(compareAttributes, updateNode)
         |> AttributeDefinitionStore.registerScalar
 
-    let inline private getMemoData (widget: Widget) : MemoData =
+    let inline internal getMemoData (widget: Widget) : MemoData =
         match widget.ScalarAttributes with
         | [| attr |] -> attr.Value :?> MemoData
         | _ -> failwith "Memo widget cannot have extra attributes"
@@ -88,6 +118,10 @@ module Memo =
                 // store widget that was used to produce this node
                 // to pass it to reconciler later on
                 node.MemoizedWidget <- Some memoizedWidget
+
+                if memoData.MapMsg.IsSome then
+                    applyMapMsg memoData.MapMsg memoizedWidget node
+
                 struct (node, view)
           AttachView = fun (_widget, _treeContext, _envContext, _parentNode, _view) -> failwith "Memo widget cannot be attached" }
 

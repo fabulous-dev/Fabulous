@@ -25,35 +25,40 @@ module View =
               KeyComparer = fun (prev: obj) (next: obj) -> unbox<'key> prev = unbox<'key> next
               CreateWidget = fun k -> fn(unbox<'key> k).Compile()
               KeyType = typeof<'key>
-              MarkerType = typeof<'marker> }
+              MarkerType = typeof<'marker>
+              MapMsg = ValueNone }
 
         WidgetBuilder<'msg, Memo.Memoized<'marker>>(Memo.MemoWidgetKey, Memo.MemoAttribute.WithValue(memo))
 
     /// Map the widget's message type to the parent's message type to allow for view composition
-    let inline map ([<InlineIfLambda>] fn: 'oldMsg -> 'newMsg) (x: WidgetBuilder<'oldMsg, 'marker>) : WidgetBuilder<'newMsg, 'marker> =
-        let replaceWith (oldAttr: ScalarAttribute) =
-            let fnWithBoxing (msg: obj) =
-                let oldFn = unbox<obj -> obj> oldAttr.Value
-
+    let map (fn: 'oldMsg -> 'newMsg) (x: WidgetBuilder<'oldMsg, 'marker>) : WidgetBuilder<'newMsg, 'marker> =
+        let compose (oldFn: obj -> obj) =
+            fun (msg: obj) ->
                 if not(isNull msg) && typeof<'newMsg>.IsAssignableFrom(msg.GetType()) then
                     box msg
                 else
                     oldFn msg |> unbox<'oldMsg> |> fn |> box
 
-            { oldAttr with Value = fnWithBoxing }
+        if x.Key = Memo.MemoWidgetKey then
+            // A memo widget only holds its memo data, so the mapping is stored there
+            let memo = Memo.getMemoData(x.Compile())
 
-        let defaultWith () =
-            let mappedFn (msg: obj) =
-                if not(isNull msg) && typeof<'newMsg>.IsAssignableFrom(msg.GetType()) then
-                    box msg
-                else
-                    unbox<'oldMsg> msg |> fn |> box
+            let wrap =
+                match memo.MapMsg with
+                | ValueSome oldWrap -> oldWrap >> compose
+                | ValueNone -> compose
 
-            MapMsg.MapMsg.WithValue(mappedFn)
+            WidgetBuilder<'newMsg, 'marker>(x.Key, Memo.MemoAttribute.WithValue({ memo with MapMsg = ValueSome wrap }))
+        else
+            let replaceWith (oldAttr: ScalarAttribute) =
+                { oldAttr with
+                    Value = compose(unbox<obj -> obj> oldAttr.Value) }
 
-        let builder = x.AddOrReplaceScalar(MapMsg.MapMsg.Key, replaceWith, defaultWith)
+            let defaultWith () = MapMsg.MapMsg.WithValue(compose id)
 
-        WidgetBuilder<'newMsg, 'marker>(builder.Key, builder.Attributes)
+            let builder = x.AddOrReplaceScalar(MapMsg.MapMsg.Key, replaceWith, defaultWith)
+
+            WidgetBuilder<'newMsg, 'marker>(builder.Key, builder.Attributes)
 
     /// Combine map and lazy. Map the widget's message type to the parent's message type, and then memoize it
     let inline lazyMap ([<InlineIfLambda>] mapFn: 'oldMsg -> 'newMsg) ([<InlineIfLambda>] viewFn: 'key -> WidgetBuilder<'oldMsg, 'marker>) (model: 'key) =

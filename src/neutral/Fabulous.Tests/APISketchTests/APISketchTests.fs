@@ -966,3 +966,70 @@ module ViewHelpers =
 
         expectedMsg <- GrandParentTap
         childButton.Tap2()
+
+module ``View map with lazy widgets`` =
+    type ChildMsg = ChildClick
+
+    type ParentMsg = ChildMessage of id: int * ChildMsg
+
+    let private pressThreeTimes view =
+        let received = ResizeArray()
+
+        let update msg count =
+            received.Add(sprintf "%A" msg)
+            count + 1
+
+        let program = StatefulWidget.mkSimpleView (fun () -> 0) update view
+        let tree = Run.Instance(program).Start()
+        let button = find<TestButton> tree "childButton"
+
+        for _ in 1..3 do
+            button.Press()
+
+        List.ofSeq received
+
+    let private expected ids =
+        [ for id in ids -> sprintf "%A" (ChildMessage(id, ChildClick)) ]
+
+    [<Test>]
+    let ``View map over a lazy widget keeps the mapping up to date without recomputing the view`` () =
+        let mutable viewCalls = 0
+
+        let childView (_key: int) =
+            viewCalls <- viewCalls + 1
+            Button("Child button", ChildClick).automationId("childButton")
+
+        let view count =
+            Stack() { View.map (fun msg -> ChildMessage(count, msg)) (View.lazy' childView (count / 2)) }
+
+        let received = pressThreeTimes view
+
+        CollectionAssert.AreEqual(expected [ 0; 1; 2 ], received)
+        Assert.AreEqual(2, viewCalls)
+
+    [<Test>]
+    let ``View map composes with mappings inside and around a lazy widget`` () =
+        let childView (_key: string) =
+            View.map (fun ChildClick -> 10) (Button("Child button", ChildClick).automationId("childButton"))
+
+        let view count =
+            let mapped = View.map (fun id -> id + count) (View.lazy' childView "unchanged")
+            Stack() { View.map (fun id -> ChildMessage(id * 2, ChildClick)) mapped }
+
+        CollectionAssert.AreEqual(expected [ 20; 22; 24 ], pressThreeTimes view)
+
+    [<Test>]
+    let ``lazyMap maps messages and only recomputes the view when the key changes`` () =
+        let mutable viewCalls = 0
+
+        let childView (_key: int) =
+            viewCalls <- viewCalls + 1
+            Button("Child button", ChildClick).automationId("childButton")
+
+        let view count =
+            Stack() { View.lazyMap (fun msg -> ChildMessage(7, msg)) childView (count / 2) }
+
+        let received = pressThreeTimes view
+
+        CollectionAssert.AreEqual(expected [ 7; 7; 7 ], received)
+        Assert.AreEqual(2, viewCalls)
