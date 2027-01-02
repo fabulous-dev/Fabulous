@@ -6,6 +6,7 @@
 
 ### Fixed
 
+- Fixed an `ArgumentOutOfRangeException` when a widget collection attribute was removed from an existing control between renders.
 - Fixed `ViewRef` raising `Detached` when no control was attached, such as on a repeated `Unset`.
 - Fixed thread-safety and lifecycle issues in components and the runner (#1481): `ComponentContext` is now synchronized; disposing during an `update` no longer starts subscriptions afterwards; messages dispatched before `Start` are processed after `init`; and an unhandled synchronous command failure is no longer passed to `ExceptionHandler` twice.
 - Fixed a race where messages dispatched concurrently from several threads (for example by `Cmd.OfAsync` or timer subscriptions) could run `update` in parallel or be left unprocessed, including messages still queued after a handled exception in `update`.
