@@ -106,8 +106,8 @@ Everything that wants access to `dispatch` must be mentioned in the composition 
 
 The rules:
 
-1. `update` gets run on the UI thread.
-2. `dispatch` can be called from any thread. The message will be processed by `update`on the UI thread.
+1. `update` never runs concurrently with itself, but it is not guaranteed to run on the UI thread.
+2. `dispatch` can be called from any thread. The message will be processed by `update` on whichever thread is currently processing messages, possibly after `dispatch` has returned.
 3. `view` gets called on the UI thread. In the future an option may be added to offload the `view` function automatically.
 
 When handling any long running operation, the operation should initiate it’s thing and dispatch a message when done. If necessary, explicitly off-load and then dispatch at the end, e.g.
