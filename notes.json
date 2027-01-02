@@ -70,7 +70,7 @@
     {
       "area": "tests",
       "checked_at": "2027-01-02",
-      "result": "PR #1486 narrowed on command: reject only failing/lossy View.map around nested lazy; core 152/152, Avalonia 3/3.",
+      "result": "PR #1486: merged main (fef38b51) and pushed; core 152/152, Avalonia 3/3. Push may flatten merge commits; do not claim one survived without verifying.",
       "follow_up": "Untested: nested lifecycle dispatch. Verify Component.MergeAttributes key order. View.map skips same-type maps."
     },
     {
