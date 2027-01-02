@@ -52,15 +52,21 @@ module Memo =
                 | ValueSome fn -> Some fn
                 | ValueNone -> None
 
-    // Every level of nested memo widgets shares the node's single MapMsg and MemoizedWidget slots,
-    // so a mapping can't be preserved across updates. Fail instead of losing it.
-    let private ensureSupportedNesting (data: MemoData) (memoizedWidget: Widget) (node: IViewNode) =
-        // MemoWidgetKey is declared below, so a memo widget is recognized by its attribute value
-        match memoizedWidget.ScalarAttributes with
-        | [| attr |] when (attr.Value :? MemoData) && (data.MapMsg.IsSome || node.MapMsg.IsSome) ->
-            failwith
-                "View.map is not supported with nested View.lazy' widgets (a lazy view function returning another lazy widget). Use a single View.lazy' level, or remove View.map."
-        | _ -> ()
+    // MemoWidgetKey is declared below, so a memo widget is recognized by its attribute value
+    let private tryGetNestedMemo (widget: Widget) =
+        match widget.ScalarAttributes with
+        | [| attr |] when (attr.Value :? MemoData) -> ValueSome(attr.Value :?> MemoData)
+        | _ -> ValueNone
+
+    let rec private hasMapping (widget: Widget) =
+        match tryGetNestedMemo widget with
+        | ValueSome memo -> memo.MapMsg.IsSome || hasMapping(memo.CreateWidget memo.KeyData)
+        | ValueNone -> (AttributeHelpers.tryFindSimpleScalarAttribute MapMsg.MapMsg widget).IsSome
+
+    // Every level of nested memo widgets shares the node's single MapMsg slot
+    let private failUnsupportedNesting () =
+        failwith
+            "View.map is not supported around nested View.lazy' widgets (a lazy view function returning another lazy widget). Apply View.map inside the innermost lazy view function instead."
 
     let private updateNode (prevData: MemoData voption) (data: MemoData voption) (node: IViewNode) : unit =
         match data with
@@ -79,12 +85,18 @@ module Memo =
                     Reconciler.update node.TreeContext.CanReuseView prevWidget widget node
                     widget
 
-            ensureSupportedNesting memoData memoizedWidget node
-
             let hadMapMsg =
                 match prevData with
                 | ValueSome prev -> prev.MapMsg.IsSome
                 | ValueNone -> false
+
+            // Applying this level's mapping would silently replace the ones set by the levels below
+            if
+                memoData.MapMsg.IsSome
+                && (tryGetNestedMemo memoizedWidget).IsSome
+                && hasMapping memoizedWidget
+            then
+                failUnsupportedNesting()
 
             if hadMapMsg || memoData.MapMsg.IsSome then
                 applyMapMsg memoData.MapMsg memoizedWidget node
@@ -130,7 +142,10 @@ module Memo =
                 // store widget that was used to produce this node
                 // to pass it to reconciler later on
                 node.MemoizedWidget <- Some memoizedWidget
-                ensureSupportedNesting memoData memoizedWidget node
+
+                match tryGetNestedMemo memoizedWidget with
+                | ValueSome inner when memoData.MapMsg.IsSome || inner.MapMsg.IsSome -> failUnsupportedNesting()
+                | _ -> ()
 
                 if memoData.MapMsg.IsSome then
                     applyMapMsg memoData.MapMsg memoizedWidget node

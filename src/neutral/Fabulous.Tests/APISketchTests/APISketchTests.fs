@@ -1066,7 +1066,7 @@ module ``View map with lazy widgets`` =
         CollectionAssert.AreEqual([ 110; 10; 110 ], received)
 
     let private nestedLazyError =
-        "View.map is not supported with nested View.lazy' widgets"
+        "View.map is not supported around nested View.lazy' widgets"
 
     let private start view =
         let program =
@@ -1094,31 +1094,85 @@ module ``View map with lazy widgets`` =
 
         assertNestedLazyIsRejected(fun count -> View.lazy' lazyView count)
 
-    [<Test>]
-    let ``View map inside nested lazy widgets fails with a clear error`` () =
-        let mappedButton key =
-            View.map (fun msg -> ChildMessage(key, msg)) (childButton key)
+    let private pressAndCollect presses view =
+        let received = ResizeArray()
 
+        let update msg count =
+            received.Add(msg)
+            count + 1
+
+        let program = StatefulWidget.mkSimpleView (fun () -> 0) update view
+        let button = find<TestButton> (Run.Instance(program).Start()) "childButton"
+
+        for _ in 1..presses do
+            button.Press()
+
+        List.ofSeq received
+
+    let private mappedButton key =
+        View.map (fun msg -> ChildMessage(key, msg)) (childButton key)
+
+    // Only one key change is covered: nested lazy widgets lose the control on the second one, with or without View.map
+    [<Test>]
+    let ``View map inside nested lazy widgets delivers mapped messages across a key change`` () =
         let lazyView key = View.lazy' mappedButton key
 
-        assertNestedLazyIsRejected(fun count -> View.lazy' lazyView count)
+        let received = pressAndCollect 2 (fun count -> View.lazy' lazyView count)
+
+        Assert.AreEqual([ ChildMessage(0, ChildClick); ChildMessage(1, ChildClick) ], received)
+
+    [<Test>]
+    let ``lazyMap inside a lazy widget delivers mapped messages across a key change`` () =
+        let lazyView key =
+            View.lazyMap (fun msg -> ChildMessage(key, msg)) childButton key
+
+        let received = pressAndCollect 2 (fun count -> View.lazy' lazyView count)
+
+        Assert.AreEqual([ ChildMessage(0, ChildClick); ChildMessage(1, ChildClick) ], received)
 
     [<Test>]
     let ``lazyMap over a view function returning a lazy widget fails with a clear error`` () =
         assertNestedLazyIsRejected(fun count -> View.lazyMap (fun msg -> ChildMessage(count, msg)) lazyButton count)
 
-    [<Test>]
-    let ``Adding View map to rendered nested lazy widgets fails with a clear error`` () =
-        let intButton (_key: int) =
-            Button("Child button", 1).automationId("childButton")
+    type WrappedMsg = Wrapped of ParentMsg
 
-        let lazyView key = View.lazy' intButton key
+    type OuterMsg =
+        | Unmapped
+        | Mapped of ParentMsg
+
+    [<Test>]
+    let ``View map added later around nested lazy widgets without other mappings delivers mapped messages`` () =
+        let unmappedButton (_key: int) =
+            Button("Child button", Unmapped).automationId("childButton")
+
+        let parentButton (_key: int) =
+            Button("Child button", ChildMessage(0, ChildClick)).automationId("childButton")
+
+        let unmappedView key = View.lazy' unmappedButton key
+        let parentView key = View.lazy' parentButton key
+
+        let view count =
+            if count = 0 then
+                View.lazy' unmappedView 0
+            else
+                View.map Mapped (View.lazy' parentView 1)
+
+        let received = pressAndCollect 3 view
+
+        let mapped = Mapped(ChildMessage(0, ChildClick))
+        Assert.AreEqual([ Unmapped; mapped; mapped ], received)
+
+    // The outer mapping would replace the one on the button, which was silently lost before
+    [<Test>]
+    let ``View map added later over a mapping inside nested lazy widgets fails with a clear error`` () =
+        let lazyView key = View.lazy' mappedButton key
 
         let view count =
             if count = 0 then
                 View.lazy' lazyView 0
             else
-                View.map (fun id -> id + 100) (View.lazy' lazyView 0)
+                // The outer mapping has to change the type, otherwise it is a no-op
+                View.map (fun (Wrapped msg) -> msg) (View.map Wrapped (View.lazy' lazyView 0))
 
         let button = find<TestButton> (start view) "childButton"
 
