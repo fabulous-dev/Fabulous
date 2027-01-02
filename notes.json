@@ -70,7 +70,7 @@
     {
       "area": "tests",
       "checked_at": "2027-01-02",
-      "result": "PR #1486 updated on command: View.map with nested lazy now fails clearly; core 150/150, Avalonia 3/3.",
+      "result": "PR #1486 narrowed on command: reject only failing/lossy View.map around nested lazy; core 152/152, Avalonia 3/3.",
       "follow_up": "Untested: nested lifecycle dispatch. Verify Component.MergeAttributes key order. View.map skips same-type maps."
     },
     {
@@ -81,5 +81,11 @@
     }
   ],
   "completed_actions": [],
-  "priorities": []
+  "priorities": [
+    {
+      "task": 2,
+      "item": "Nested View.lazy control lost on second key change",
+      "note": "Exists on main without View.map. Reported on #1486; investigate."
+    }
+  ]
 }
